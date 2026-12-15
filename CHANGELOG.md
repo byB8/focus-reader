@@ -20,6 +20,7 @@ Nothing yet.
 - **Default AI models** — `gpt-6-luna`, `claude-sonnet-5-5` and `gemini-3.8-flash`. A model typed in the settings still takes priority. OpenAI-compatible requests no longer send a temperature.
 - **Signature** — the byB8 signature in the popup and the side panel links to [by.b8hnam.com](https://by.b8hnam.com/); the console badge uses the byB8 blue.
 - **Reader windows** use a closed shadow root, so page scripts cannot reach into them.
+- **Keyboard shortcuts** — the reader opens with `Alt + R` instead of `Ctrl + B`, which took bold away from Gmail, Google Docs and other editors; translation stays on `Alt + T`. On macOS both use Control (`Control + R`, `Control + T`) instead of Command and Option. Chrome keeps the keys an existing installation already has, so after updating, check them on the settings page or at `chrome://extensions/shortcuts`.
 
 ### Fixed
 

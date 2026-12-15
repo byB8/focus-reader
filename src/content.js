@@ -560,7 +560,6 @@
   }
 
   const frontWin = () => wins.filter((w) => w.state !== "min").sort((a, b) => b.z - a.z)[0] || null;
-  const editingWin = () => wins.find((w) => w.editing) || null;
 
   function raise(w) { w.z = ++zTop; w.el.style.zIndex = String(w.z); }
 
@@ -1681,14 +1680,6 @@
       if (msg.type === "B8_TTS_EVENT") { speechEvent(msg.id, msg.state, msg.error); return; }
 
       if (msg.type === "B8_SHOW") {
-        // Ctrl+B belongs to the editor while a window is being edited.
-        const editing = editingWin();
-        if (editing && !msg.translate) {
-          editing.body.focus();
-          document.execCommand("bold", false, null);
-          sendResponse({ ok: true });
-          return true;
-        }
         const picked = readSelection();
         const framed = document.activeElement && document.activeElement.tagName === "IFRAME";
         let w = null;

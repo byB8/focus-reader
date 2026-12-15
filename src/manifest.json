@@ -47,11 +47,11 @@
 
   "commands": {
     "show-selection": {
-      "suggested_key": { "default": "Ctrl+B" },
+      "suggested_key": { "default": "Alt+R", "mac": "MacCtrl+R" },
       "description": "__MSG_cmdShow__"
     },
     "translate-selection": {
-      "suggested_key": { "default": "Alt+T" },
+      "suggested_key": { "default": "Alt+T", "mac": "MacCtrl+T" },
       "description": "__MSG_cmdTranslate__"
     }
   },

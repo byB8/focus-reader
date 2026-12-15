@@ -56,7 +56,7 @@ Each one can be switched off independently from the settings popup:
 | Trigger | Behaviour |
 | --- | --- |
 | Button near selection | A small icon button appears under the selection. |
-| Keyboard shortcut | `Ctrl + B` opens the reader, `Alt + T` opens it already translated. Chrome silently drops a suggested key when another extension owns it, so the settings page shows the keys Chrome actually assigned — click **Set shortcut** to change either one. While a window is in edit mode, `Ctrl + B` goes back to meaning **bold**. |
+| Keyboard shortcut | `Alt + R` opens the reader, `Alt + T` opens it already translated (on macOS, `Control + R` and `Control + T`). Chrome silently drops a suggested key when another extension owns it, so the settings page shows the keys Chrome actually assigned — click **Set shortcut** to change either one. |
 | Right-click menu | Adds *Open in Focus Reader* to the selection menu. |
 
 ## Inside the panel
