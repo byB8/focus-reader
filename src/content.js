@@ -573,7 +573,11 @@
 
   function createWin() {
     ensureStage();
-    if (wins.length >= MAX_WINS) { closeWin(wins[0], true); flashLater = t("winLimit"); }
+    if (wins.length >= MAX_WINS) {
+      // the oldest unpinned window makes room; pinned windows are never closed for it
+      const oldest = wins.find((w) => !w.pinned);
+      if (oldest) { closeWin(oldest, true); flashLater = t("winLimit"); }
+    }
 
     const el = document.createElement("div");
     el.className = "win";
