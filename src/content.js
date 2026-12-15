@@ -673,7 +673,7 @@
       baseLang: "",         // language the text arrived in
       versions: {},         // language -> html, so switching back is instant
       originalHtml: "",
-      pinned: false,
+      pinned: false, pinId: "",
       editing: false, speaking: false, ttsId: "", inLibrary: false,
       aiOpen: false, trOpen: false, busy: false,
       z: 0
@@ -946,8 +946,11 @@
 
   /* ---------- pin & side panel ---------- */
 
+  const newPinId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+
   function togglePin(w) {
     w.pinned = !w.pinned;
+    if (w.pinned && !w.pinId) w.pinId = newPinId();
     const btn = w.el.querySelector('[data-act="pin"]');
     btn.classList.toggle("active", w.pinned);
     btn.title = t(w.pinned ? "tipUnpin" : "tipPin");
@@ -964,6 +967,7 @@
   function savePins() {
     if (!IS_TOP) return;
     const payload = wins.filter((w) => w.pinned).map((w) => ({
+      pinId: w.pinId,
       html: w.body.classList.contains("rich") ? w.body.innerHTML.slice(0, 80000) : "",
       text: w.body.innerText.slice(0, 40000),
       title: w.src.textContent,
@@ -1689,8 +1693,12 @@
       if (msg.type === "B8_RESTORE" && IS_TOP && msg.wins) {
         ensureSettings(() => {
           for (const saved of msg.wins) {
+            // single-page sites report "complete" again without a new page,
+            // and the window from the last restore is still open
+            if (saved.pinId && wins.some((open) => open.pinId === saved.pinId)) continue;
             const w = openContent({ html: saved.html, text: saved.text }, saved.title, true);
             w.pinned = true;
+            w.pinId = saved.pinId || newPinId();
             w.el.querySelector('[data-act="pin"]').classList.add("active");
             if (saved.dir) { w.dir = saved.dir; applyLook(w); }
             if (saved.geom) { w.geom = saved.geom; clampWin(w); }
