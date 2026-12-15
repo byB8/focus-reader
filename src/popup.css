@@ -92,7 +92,7 @@ html[dir="rtl"] .switch:checked::after { transform: translateX(-15px); }
 .field { display: flex; align-items: center; gap: 9px; margin-bottom: 7px; }
 .label { flex: none; width: 76px; font-size: 12px; color: var(--muted); }
 
-.seg { display: flex; flex: 1; background: var(--chip); border: 1px solid var(--hair); border-radius: 13px; overflow: hidden; }
+.seg { display: flex; flex: 1; background: var(--b8-field); border: 1px solid var(--b8-field-line); border-radius: 13px; overflow: hidden; }
 .seg button {
   flex: 1; padding: 8px 3px; background: none; border: 0;
   border-inline-start: 1px solid var(--edge);
@@ -105,7 +105,7 @@ html[dir="rtl"] .switch:checked::after { transform: translateX(-15px); }
 
 input.text, select.text {
   flex: 1; min-width: 0; font: inherit; font-size: 12px; color: var(--ink);
-  background: var(--chip); border: 1px solid var(--hair); border-radius: 13px;
+  background: var(--b8-field); border: 1px solid var(--b8-field-line); border-radius: 13px;
   padding: 9px 12px; outline: none;
 }
 input.text:focus, select.text:focus { border-color: var(--accent); }

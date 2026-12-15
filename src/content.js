@@ -1109,7 +1109,7 @@
 
   /* The link lives inside the shadow root and is clicked with a non-composed
      event, so the click never crosses the shadow boundary. Sites that capture
-     every anchor click for their own router — chatgpt.com among them — call
+     every anchor click for their own router (many single-page apps do) call
      preventDefault() on it and used to cancel the download before it started.
      A synthetic click still runs the anchor's activation behaviour, so the
      file is saved by Chrome exactly as a real click would save it. */
