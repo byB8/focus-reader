@@ -8,7 +8,9 @@ Focus Reader is complete. New versions ship when a feature earns its place or a 
 
 ## [Unreleased]
 
-Nothing yet.
+### Changed
+
+- **Persian interface text** uses the plain style: no linking ی after a word ending in ه, and «تاکیدی» instead of «تأکیدی».
 
 ## [2.0.0] — 2026-12-15
 
