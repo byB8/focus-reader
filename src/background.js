@@ -79,7 +79,7 @@ chrome.commands.onCommand.addListener(async (command) => {
 /* ---------- messages ---------- */
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
-  if (!msg || !msg.type) return;
+  if (!msg || !msg.type || msg.target === "offscreen") return;
   const tabId = sender.tab && sender.tab.id;
 
   if (msg.type === "B8_RELAY") {
@@ -100,11 +100,22 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return true;
   }
 
-  if (msg.type === "B8_TTS") {
-    webSpeech(msg.text || "", msg.lang || "en")
-      .then((clips) => sendResponse({ ok: true, clips }))
+  if (msg.type === "B8_TTS_SPEAK") {
+    if (tabId == null) { sendResponse({ ok: false, error: "NO_TAB" }); return true; }
+    b8Speak({ id: msg.id, tabId, frameId: sender.frameId || 0 }, msg.text || "", msg.lang || "en", !!msg.web)
+      .then((engine) => sendResponse({ ok: true, engine }))
       .catch((err) => sendResponse({ ok: false, error: String(err.message || err) }));
     return true;
+  }
+
+  if (msg.type === "B8_TTS_STOP") {
+    b8StopSpeech(msg.id).then(() => sendResponse({ ok: true }));
+    return true;
+  }
+
+  if (msg.type === "B8_OFF_EVENT") {
+    b8SpeechEvent(msg.id, msg.state, msg.error);
+    return;
   }
 
   if (msg.type === "B8_AI") {
@@ -157,8 +168,10 @@ chrome.tabs.onUpdated.addListener((tabId, info) => {
   });
 });
 
-chrome.tabs.onRemoved.addListener((tabId) => {
+chrome.tabs.onRemoved.addListener(async (tabId) => {
   chrome.storage.session.remove([`pin:${tabId}`, `side:${tabId}`]);
+  const owner = await b8SpeechOwner();
+  if (owner && owner.tabId === tabId) b8StopSpeech(owner.id);
 });
 
 /* ---------- online translation (backup engine) ----------
@@ -193,25 +206,157 @@ async function translateChunk(text, source, target) {
   return parts.join("");
 }
 
-/* ---------- online voice (same caveat as above) ---------- */
+/* ---------- speech ----------
+ * One voice plays at a time, for the whole browser. A system voice is
+ * spoken with chrome.tts, in short pieces, so long texts neither cut off
+ * nor stall. When the system has no voice for the language and the online
+ * voice is allowed, the audio is fetched and played in an offscreen
+ * document: pages cannot block it with their own media policy, and the
+ * first sentence starts while the rest is still downloading.
+ * The online voice uses Google's public endpoint (same caveat as the
+ * translation above). It has no Persian voice.
+ */
 
-async function webSpeech(text, lang) {
-  const sentences = String(text).replace(/\s+/g, " ").trim().match(/[^.!?؟،]{1,180}[.!?؟،]?/g) || [];
-  const clips = [];
-  for (const sentence of sentences.slice(0, 40)) {
-    const url = "https://translate.google.com/translate_tts"
-      + `?ie=UTF-8&client=tw-ob&tl=${encodeURIComponent(lang)}&q=${encodeURIComponent(sentence.trim())}`;
-    const response = await fetch(url);
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const buffer = await response.arrayBuffer();
-    let binary = "";
-    const bytes = new Uint8Array(buffer);
-    for (let i = 0; i < bytes.length; i += 0x8000) {
-      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+const B8_SPEECH_KEY = "b8Speech";
+const B8_WEB_VOICE_SKIP = ["fa"];
+const B8_OFFSCREEN_PATH = "b8-offscreen.html";
+
+let b8SpeechNow = null;
+
+function b8SpeechChunks(text, max) {
+  const flat = String(text).replace(/\s+/g, " ").trim();
+  const sentences = flat.match(/[^.!?؟،;؛…]+[.!?؟،;؛…]*\s*/g) || [];
+  const chunks = [];
+  let current = "";
+  const push = () => { if (current.trim()) chunks.push(current.trim()); current = ""; };
+  for (const sentence of sentences) {
+    if ((current + sentence).length <= max) { current += sentence; continue; }
+    push();
+    if (sentence.length <= max) { current = sentence; continue; }
+    let rest = sentence;
+    while (rest.length > max) {
+      let cut = rest.lastIndexOf(" ", max);
+      if (cut < max / 2) cut = max;
+      chunks.push(rest.slice(0, cut).trim());
+      rest = rest.slice(cut);
     }
-    clips.push("data:audio/mpeg;base64," + btoa(binary));
+    current = rest;
   }
-  return clips;
+  push();
+  return chunks;
+}
+
+async function b8SpeechOwner() {
+  if (b8SpeechNow) return b8SpeechNow;
+  const data = await chrome.storage.session.get(B8_SPEECH_KEY);
+  return data[B8_SPEECH_KEY] || null;
+}
+
+function b8SetSpeechOwner(owner) {
+  b8SpeechNow = owner;
+  if (owner) chrome.storage.session.set({ [B8_SPEECH_KEY]: owner });
+  else chrome.storage.session.remove(B8_SPEECH_KEY);
+}
+
+function b8TellOwner(owner, state, error) {
+  if (!owner) return;
+  chrome.tabs.sendMessage(owner.tabId, { type: "B8_TTS_EVENT", id: owner.id, state, error: error || "" },
+    { frameId: owner.frameId }, () => void chrome.runtime.lastError);
+}
+
+async function b8SpeechEvent(id, state, error) {
+  const owner = await b8SpeechOwner();
+  if (!owner || owner.id !== id) return;
+  if (state !== "start") b8SetSpeechOwner(null);
+  b8TellOwner(owner, state, error);
+}
+
+function b8SystemVoices() {
+  return new Promise((resolve) => chrome.tts.getVoices((voices) => resolve(voices || [])));
+}
+
+async function b8PickVoice(lang) {
+  const code = String(lang || "en").toLowerCase().split("-")[0];
+  const voices = (await b8SystemVoices()).filter((v) => String(v.lang || "").toLowerCase().split("-")[0] === code);
+  return voices.find((v) => !v.remote) || voices[0] || null;
+}
+
+async function b8EnsureOffscreen() {
+  const url = chrome.runtime.getURL(B8_OFFSCREEN_PATH);
+  const open = await chrome.runtime.getContexts({ contextTypes: ["OFFSCREEN_DOCUMENT"], documentUrls: [url] });
+  if (open.length) return;
+  try {
+    await chrome.offscreen.createDocument({
+      url: B8_OFFSCREEN_PATH,
+      reasons: ["AUDIO_PLAYBACK"],
+      justification: "Plays the online voice for the text a reader window reads aloud."
+    });
+  } catch (err) {
+    // a second request can arrive while the first document is being created
+    if (!/single offscreen/i.test(String(err.message || err))) throw err;
+  }
+}
+
+async function b8StopEngines() {
+  chrome.tts.stop();
+  const url = chrome.runtime.getURL(B8_OFFSCREEN_PATH);
+  const open = await chrome.runtime.getContexts({ contextTypes: ["OFFSCREEN_DOCUMENT"], documentUrls: [url] });
+  if (open.length) chrome.runtime.sendMessage({ type: "B8_OFF_STOP", target: "offscreen" }, () => void chrome.runtime.lastError);
+}
+
+async function b8StopSpeech(id) {
+  const owner = await b8SpeechOwner();
+  if (!owner || (id && owner.id !== id)) return;
+  b8SetSpeechOwner(null);
+  await b8StopEngines();
+  b8TellOwner(owner, "stopped");
+}
+
+async function b8Speak(owner, text, lang, allowWeb) {
+  if (!String(text).trim()) throw new Error("EMPTY");
+
+  const previous = await b8SpeechOwner();
+  if (previous) {
+    b8SetSpeechOwner(null);
+    await b8StopEngines();
+    if (previous.id !== owner.id) b8TellOwner(previous, "stopped");
+  }
+
+  const voice = await b8PickVoice(lang);
+  if (voice) {
+    const chunks = b8SpeechChunks(text, voice.remote ? 180 : 400);
+    b8SetSpeechOwner({ ...owner, engine: "system" });
+    chunks.forEach((chunk, index) => {
+      const last = index === chunks.length - 1;
+      chrome.tts.speak(chunk, {
+        voiceName: voice.voiceName,
+        lang: voice.lang,
+        enqueue: index > 0,
+        onEvent: (event) => {
+          if (event.type === "start" && index === 0) b8SpeechEvent(owner.id, "start");
+          else if (event.type === "end" && last) b8SpeechEvent(owner.id, "end");
+          else if (event.type === "error") {
+            chrome.tts.stop();
+            b8SpeechEvent(owner.id, "error", event.errorMessage || "VOICE_FAILED");
+          }
+        }
+      }, () => {
+        if (chrome.runtime.lastError) b8SpeechEvent(owner.id, "error", chrome.runtime.lastError.message);
+      });
+    });
+    return "system";
+  }
+
+  const code = String(lang || "en").toLowerCase().split("-")[0];
+  if (!allowWeb || B8_WEB_VOICE_SKIP.includes(code)) throw new Error("NO_VOICE");
+
+  await b8EnsureOffscreen();
+  b8SetSpeechOwner({ ...owner, engine: "web" });
+  chrome.runtime.sendMessage({
+    type: "B8_OFF_PLAY", target: "offscreen", id: owner.id, lang: code,
+    chunks: b8SpeechChunks(text, 180).slice(0, 60)
+  }, () => void chrome.runtime.lastError);
+  return "web";
 }
 
 /* ---------- AI ---------- */

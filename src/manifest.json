@@ -9,7 +9,7 @@
   "homepage_url": "https://by.b8hnam.com/focus-reader/",
   "minimum_chrome_version": "116",
 
-  "permissions": ["contextMenus", "storage", "scripting", "activeTab", "sidePanel"],
+  "permissions": ["contextMenus", "storage", "scripting", "activeTab", "sidePanel", "tts", "offscreen"],
   "host_permissions": ["<all_urls>"],
 
   "background": { "service_worker": "background.js" },

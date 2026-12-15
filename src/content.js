@@ -179,7 +179,6 @@
   let host, shadow, stage, scrimEl, miniBar, bubble;
   const wins = [];
   let zTop = 10, cascade = 0, scrollBound = false, dock = null;
-  let audio = null;
 
   const LANGS = ["fa", "en", "ar", "ku", "tr", "de", "fr", "es", "ru", "zh", "hi", "ja"];
   let langNames = null;
@@ -675,7 +674,7 @@
       versions: {},         // language -> html, so switching back is instant
       originalHtml: "",
       pinned: false,
-      editing: false, speaking: false, inLibrary: false,
+      editing: false, speaking: false, ttsId: "", inLibrary: false,
       aiOpen: false, trOpen: false, busy: false,
       z: 0
     };
@@ -1177,79 +1176,74 @@
     flash(w, changed ? t("msgCleaned") : t("msgNoChange"));
   }
 
-  /* ---------- speech ---------- */
+  /* ---------- speech ----------
+   * The voice plays in the extension, not in the page: chrome.tts for a
+   * system voice, an offscreen document for the online one. The window only
+   * asks, and follows the events it gets back.
+   */
 
-  function voiceFor(lang) {
-    const synth = window.speechSynthesis;
-    if (!synth) return null;
-    const voices = synth.getVoices() || [];
-    const code = String(lang || "en").toLowerCase().split("-")[0];
-    return voices.find((v) => String(v.lang || "").toLowerCase().split("-")[0] === code) || null;
-  }
+  const SCRIPT_FA = /[\u067E\u0686\u0698\u06AF\u06A9\u06CC]/;
+  const SCRIPT_AR = /[\u0600-\u06FF]/;
+  const SCRIPT_HE = /[\u0590-\u05FF]/;
 
   function speechLang(w) {
     if (w.lang && w.lang !== "src") return w.lang;
+    if (w.baseLang) return w.baseLang;
+    const sample = w.body.innerText.slice(0, 2000);
+    if (SCRIPT_HE.test(sample)) return "he";
+    if (SCRIPT_FA.test(sample)) return "fa";
+    if (SCRIPT_AR.test(sample)) return "ar";
     return w.dir === "rtl" ? "fa" : "en";
+  }
+
+  let speechSeq = 0;
+
+  function speechFailed(w, error) {
+    setSpeaking(w, false);
+    w.ttsId = "";
+    flash(w, t(error === "NO_VOICE" ? "msgNoVoice" : "msgVoiceFailed"));
   }
 
   function toggleSpeech(w) {
     if (w.speaking) { stopSpeech(w); return; }
     const text = w.body.innerText.trim();
     if (!text) return;
-    const lang = speechLang(w);
+    if (!alive()) { flash(w, t("msgStale")); return; }
 
-    const start = () => {
-      const voice = voiceFor(lang);
-      if (voice) {
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.voice = voice;
-        utter.lang = voice.lang;
-        utter.onend = () => setSpeaking(w, false);
-        utter.onerror = () => { setSpeaking(w, false); flash(w, t("msgNoVoice")); };
-        window.speechSynthesis.cancel();
-        window.speechSynthesis.speak(utter);
-        setSpeaking(w, true);
-        return;
-      }
-      if (!S.ttsWeb) { flash(w, t("msgNoVoice")); return; }
-      webSpeak(w, text, lang);
-    };
-
-    const synth = window.speechSynthesis;
-    if (synth && (!synth.getVoices() || !synth.getVoices().length)) {
-      synth.addEventListener("voiceschanged", start, { once: true });
-      setTimeout(start, 400);
-    } else {
-      start();
-    }
+    const id = `${Date.now().toString(36)}-${++speechSeq}`;
+    w.ttsId = id;
+    setSpeaking(w, true);
+    try {
+      chrome.runtime.sendMessage({ type: "B8_TTS_SPEAK", id, text, lang: speechLang(w), web: !!S.ttsWeb }, (res) => {
+        if (w.ttsId !== id) return;
+        if (chrome.runtime.lastError || !res) { speechFailed(w, "VOICE_FAILED"); return; }
+        if (!res.ok) { speechFailed(w, res.error); return; }
+        if (res.engine === "web") flash(w, t("aiWorking"));
+      });
+    } catch (e) { speechFailed(w, "VOICE_FAILED"); }
   }
 
-  function webSpeak(w, text, lang) {
-    setBusy(w, true);
-    flash(w, t("aiWorking"));
-    try {
-      chrome.runtime.sendMessage({ type: "B8_TTS", text, lang }, (res) => {
-        setBusy(w, false);
-        if (chrome.runtime.lastError || !res || !res.ok || !res.clips || !res.clips.length) { flash(w, t("msgNoVoice")); return; }
-        setSpeaking(w, true);
-        let index = 0;
-        const playNext = () => {
-          if (!w.speaking || index >= res.clips.length) { setSpeaking(w, false); return; }
-          audio = new Audio(res.clips[index++]);
-          audio.onended = playNext;
-          audio.onerror = () => setSpeaking(w, false);
-          audio.play().catch(() => setSpeaking(w, false));
-        };
-        playNext();
-      });
-    } catch (e) { setBusy(w, false); flash(w, t("msgNoVoice")); }
+  function speechEvent(id, state, error) {
+    const w = wins.find((win) => win.ttsId === id);
+    if (!w) return;
+    if (state === "start") return;
+    if (state === "error") { speechFailed(w, error); return; }
+    setSpeaking(w, false);
+    w.ttsId = "";
   }
 
   function stopSpeech(w) {
-    if (window.speechSynthesis) window.speechSynthesis.cancel();
-    if (audio) { try { audio.pause(); } catch (e) { /* ignore */ } audio = null; }
+    const id = w.ttsId;
+    w.ttsId = "";
+    if (id && alive()) {
+      try { chrome.runtime.sendMessage({ type: "B8_TTS_STOP", id }, () => void chrome.runtime.lastError); }
+      catch (e) { /* context gone */ }
+    }
     setSpeaking(w, false);
   }
+
+  // a page that goes away takes its windows with it, so their voice stops too
+  window.addEventListener("pagehide", () => { for (const w of wins) if (w.ttsId) stopSpeech(w); });
 
   function setSpeaking(w, on) {
     w.speaking = on;
@@ -1648,6 +1642,8 @@
   try {
     chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       if (!msg || !msg.type) return;
+
+      if (msg.type === "B8_TTS_EVENT") { speechEvent(msg.id, msg.state, msg.error); return; }
 
       if (msg.type === "B8_SHOW") {
         // Ctrl+B belongs to the editor while a window is being edited.
