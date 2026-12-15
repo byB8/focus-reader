@@ -545,7 +545,7 @@
     if (IS_TOP) {
       console.log("%c Focus Reader %c byB8 · by.b8hnam.com ",
         "background:#411530;color:#fff;border-radius:4px 0 0 4px;padding:2px 7px",
-        "background:#ff3000;color:#fff;border-radius:0 4px 4px 0;padding:2px 7px");
+        "background:#2174B0;color:#fff;border-radius:0 4px 4px 0;padding:2px 7px");
     }
     repaint();
   }
