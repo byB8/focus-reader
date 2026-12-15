@@ -1,6 +1,6 @@
 # Privacy Policy — Focus Reader
 
-Last updated: December 16, 2026
+Last updated: December 15, 2026
 
 ## Short version
 
