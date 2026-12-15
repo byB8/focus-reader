@@ -8,6 +8,12 @@ Focus Reader is complete. New versions ship when a feature earns its place or a 
 
 ## [Unreleased]
 
+## [2.0.1] — 2026-12-15
+
+### Fixed
+
+- **Settings fields in the light theme** — text fields, menus and option groups now have a visible edge and a solid background, so they stand out from the page.
+
 ### Changed
 
 - **Persian interface text** uses the plain style: no linking ی after a word ending in ه, and «تاکیدی» instead of «تأکیدی».
@@ -116,7 +122,8 @@ First public release. Earlier versions were private builds used by the author an
 - The content script stays inert until first use — four passive listeners on page load and nothing else.
 - No servers, no analytics, no accounts. See `PRIVACY.md`.
 
-[Unreleased]: https://github.com/byB8/focus-reader/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/byB8/focus-reader/compare/v2.0.1...HEAD
+[2.0.1]: https://github.com/byB8/focus-reader/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/byB8/focus-reader/compare/v1.9.3...v2.0.0
 [1.9.3]: https://github.com/byB8/focus-reader/compare/v1.9.2...v1.9.3
 [1.9.2]: https://github.com/byB8/focus-reader/compare/v1.9.1...v1.9.2
