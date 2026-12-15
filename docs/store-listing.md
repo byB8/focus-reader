@@ -103,7 +103,7 @@ Plays the optional online voice. A service worker cannot play audio, so a hidden
 Remote code: No. All code and the bundled font ship inside the package.
 
 Data usage disclosures:
-The extension collects nothing. The translation feature may send the text being read to Google's public translate endpoint when Chrome's on-device engine cannot handle the language pair; this is user-controllable in settings. The optional online voice, off by default, sends the text being read aloud to Google's public text-to-speech endpoint. The optional AI feature sends the text the user is viewing, plus the user's own API key, directly from the user's browser to the AI provider the user configured. The developer runs no server and receives no data. The feature is inactive until the user enters a key.
+The extension collects nothing. The translation feature may send the text being read to Google's public translate endpoint when Chrome's on-device engine cannot handle the language pair; this is user-controllable in settings. The optional online voice, off by default, sends the text being read aloud to a remote voice offered by Chrome or to Google's public text-to-speech endpoint. The optional AI feature sends the text the user is viewing, plus the user's own API key, directly from the user's browser to the AI provider the user configured. The developer runs no server and receives no data. The feature is inactive until the user enters a key.
 
 ## Screenshot plan (1280×800, five images)
 1. Persian article with the panel open, light theme, panel centered.
