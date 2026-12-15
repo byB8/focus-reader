@@ -33,6 +33,7 @@ Nothing yet.
 - **Languages were out of step after an AI result** — an AI translation now joins the other languages, and any other AI result becomes the text that later translations start from. Reset clears the stored languages too.
 - **Escape closed a window while you were typing on the page.** It now closes only the window that has the keyboard focus.
 - **The window limit could close a pinned window.** Pinned windows are never closed to make room.
+- **Errors in the extension's error list** — the shortcuts and the right-click menu no longer fail when the active window has no real tab (developer tools, the PDF viewer), and rebuilding the right-click menu no longer reports a duplicate item.
 
 ## [1.9.3] — 2026-08-08
 

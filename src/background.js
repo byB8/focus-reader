@@ -36,6 +36,18 @@ const PROMPTS = {
 
 let menuRefreshChain = Promise.resolve();
 
+// contextMenus.create returns no promise; this waits for it and reads the
+// error, so a duplicate id can never surface as an unchecked error
+function b8CreateMenu(props) {
+  return new Promise((resolve) => {
+    chrome.contextMenus.create(props, () => {
+      const err = chrome.runtime.lastError;
+      if (err && !/duplicate id/i.test(err.message || "")) console.warn("Focus Reader: menu item failed", err.message);
+      resolve();
+    });
+  });
+}
+
 function refreshMenu() {
   // Chained so overlapping calls (onInstalled + onStartup + a rapid
   // settings toggle) never run removeAll()/create() concurrently —
@@ -44,8 +56,8 @@ function refreshMenu() {
     await chrome.contextMenus.removeAll();
     const settings = await chrome.storage.sync.get(TRIGGER_DEFAULTS);
     if (!settings.trgMenu) return;
-    await chrome.contextMenus.create({ id: MENU_OPEN, title: chrome.i18n.getMessage("menuShow"), contexts: ["selection"] });
-    await chrome.contextMenus.create({ id: MENU_TRANSLATE, title: chrome.i18n.getMessage("menuTranslate"), contexts: ["selection"] });
+    await b8CreateMenu({ id: MENU_OPEN, title: chrome.i18n.getMessage("menuShow"), contexts: ["selection"] });
+    await b8CreateMenu({ id: MENU_TRANSLATE, title: chrome.i18n.getMessage("menuTranslate"), contexts: ["selection"] });
   }).catch((err) => console.warn("Focus Reader: menu refresh failed", err));
   return menuRefreshChain;
 }
@@ -56,8 +68,11 @@ chrome.storage.onChanged.addListener((changes, area) => {
   if (area === "sync" && changes.trgMenu) refreshMenu();
 });
 
+// a tab id below 0 means no real tab (devtools, the PDF viewer, some browser pages)
+const b8IsTab = (tab) => !!tab && typeof tab.id === "number" && tab.id >= 0;
+
 chrome.contextMenus.onClicked.addListener((info, tab) => {
-  if (!tab || tab.id == null) return;
+  if (!b8IsTab(tab)) return;
   if (info.menuItemId === MENU_OPEN) {
     deliver(tab.id, { type: "B8_SHOW", fallbackText: info.selectionText || "" }, info.frameId);
   } else if (info.menuItemId === MENU_TRANSLATE) {
@@ -71,7 +86,7 @@ chrome.commands.onCommand.addListener(async (command) => {
   const settings = await chrome.storage.sync.get(TRIGGER_DEFAULTS);
   if (!settings.trgKey) return;
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  if (!tab || tab.id == null) return;
+  if (!b8IsTab(tab)) return;
   if (command === "show-selection") deliver(tab.id, { type: "B8_SHOW", fallbackText: "" });
   if (command === "translate-selection") deliver(tab.id, { type: "B8_SHOW", fallbackText: "", translate: true });
 });
@@ -84,7 +99,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 
   if (msg.type === "B8_RELAY") {
     chrome.tabs.query({ active: true, currentWindow: true }, ([tab]) => {
-      if (!tab || tab.id == null || /^(chrome|edge|about|devtools)/.test(tab.url || "")) { sendResponse({ ok: false }); return; }
+      if (!b8IsTab(tab) || /^(chrome|edge|about|devtools)/.test(tab.url || "")) { sendResponse({ ok: false }); return; }
       deliver(tab.id, msg.payload);
       sendResponse({ ok: true });
     });
@@ -412,6 +427,7 @@ async function runAI(task, text, instruction) {
 /* ---------- delivery ---------- */
 
 function deliver(tabId, message, frameId) {
+  if (typeof tabId !== "number" || tabId < 0) return;
   const options = typeof frameId === "number" ? { frameId } : {};
   chrome.tabs.sendMessage(tabId, message, options, () => {
     if (!chrome.runtime.lastError) return;
