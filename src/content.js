@@ -12,7 +12,7 @@
  *  Focus Reader
  *  Selected text, in windows that read well — RTL and LTR.
  *
- *  byB8 · https://by.b8hnam.com/focus-reader/
+ *  byB8 · https://by.b8hnam.com/builds/focus-reader/
  *
  *  Performance contract: a handful of passive listeners and
  *  nothing else until the reader is opened. No DOM, no storage
@@ -1480,7 +1480,7 @@
       chrome.runtime.sendMessage({ type: "B8_AI", task, text, instruction }, (res) => {
         setBusy(w, false);
         if (chrome.runtime.lastError || !res) { flash(w, t("aiFailed")); return; }
-        if (!res.ok) { flash(w, res.error === "NO_KEY" ? t("aiNotSet") : `${t("aiFailed")}: ${res.error}`); return; }
+        if (!res.ok) { flash(w, res.error === "NO_KEY" ? t("aiNotSet") : res.error === "INSECURE_BASE" ? t("msgInsecureBase") : `${t("aiFailed")}: ${res.error}`); return; }
         w.body.textContent = res.text;
         w.body.classList.remove("rich");
         if (trTarget) {

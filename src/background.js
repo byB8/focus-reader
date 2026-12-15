@@ -10,7 +10,7 @@
 
 /* ============================================================
  *  Focus Reader — background service worker
- *  byB8 · https://by.b8hnam.com/focus-reader/
+ *  byB8 · https://by.b8hnam.com/builds/focus-reader/
  *  ============================================================ */
 
 const MENU_OPEN = "b8-open";
@@ -288,10 +288,12 @@ function b8SystemVoices() {
   return new Promise((resolve) => chrome.tts.getVoices((voices) => resolve(voices || [])));
 }
 
-async function b8PickVoice(lang) {
+// A remote voice sends the text off the device, so it follows the same
+// switch as the online voice: local voices only, unless the user allowed it.
+async function b8PickVoice(lang, allowRemote) {
   const code = String(lang || "en").toLowerCase().split("-")[0];
   const voices = (await b8SystemVoices()).filter((v) => String(v.lang || "").toLowerCase().split("-")[0] === code);
-  return voices.find((v) => !v.remote) || voices[0] || null;
+  return voices.find((v) => !v.remote) || (allowRemote ? voices.find((v) => v.remote) : null) || null;
 }
 
 async function b8EnsureOffscreen() {
@@ -335,7 +337,7 @@ async function b8Speak(owner, text, lang, allowWeb) {
     if (previous.id !== owner.id) b8TellOwner(previous, "stopped");
   }
 
-  const voice = await b8PickVoice(lang);
+  const voice = await b8PickVoice(lang, allowWeb);
   if (voice) {
     const chunks = b8SpeechChunks(text, voice.remote ? 180 : 400);
     b8SetSpeechOwner({ ...owner, engine: "system" });
@@ -374,6 +376,22 @@ async function b8Speak(owner, text, lang, allowWeb) {
 
 /* ---------- AI ---------- */
 
+// The API key travels with every request, so plain http is refused except
+// for this computer and the local network, where self-hosted models live.
+function b8IsSafeBase(base) {
+  let url;
+  try { url = new URL(base); } catch (e) { return false; }
+  if (url.protocol === "https:") return true;
+  if (url.protocol !== "http:") return false;
+  const host = url.hostname.replace(/^\[|\]$/g, "").toLowerCase();
+  if (host === "localhost" || host.endsWith(".localhost") || host === "::1") return true;
+  const ip = host.split(".").map(Number);
+  if (ip.length !== 4 || ip.some((n) => !Number.isInteger(n) || n < 0 || n > 255)) return false;
+  return ip[0] === 127 || ip[0] === 10
+    || (ip[0] === 192 && ip[1] === 168)
+    || (ip[0] === 172 && ip[1] >= 16 && ip[1] <= 31);
+}
+
 async function runAI(task, text, instruction) {
   const cfg = await chrome.storage.local.get(AI_DEFAULTS);
   const provider = cfg.aiProvider || "openai";
@@ -384,6 +402,7 @@ async function runAI(task, text, instruction) {
   const base = ((cfg.aiBase || "").trim() || fallback.base).replace(/\/+$/, "");
   const model = (cfg.aiModel || "").trim() || fallback.model;
   if (!base) throw new Error("NO_BASE");
+  if (!b8IsSafeBase(base)) throw new Error("INSECURE_BASE");
   if (!model) throw new Error("NO_MODEL");
 
   const system = task === "ask"

@@ -1,11 +1,8 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Read this first — how this project works / اول این را بخوانید — این پروژه چطور کار می‌کند
+  - name: How Focus Reader is maintained / Focus Reader چطور نگهداری می‌شود
     url: https://github.com/byB8/focus-reader#about-this-project
-    about: A personal tool, updated when there's time for it — not on a schedule. / یک ابزار شخصی، هروقت وقتش برسد به‌روزرسانی می‌شود — نه طبق برنامه‌ی زمانی.
-  - name: Questions and general discussion / پرسش و گفت‌وگو
-    url: https://github.com/byB8/focus-reader/discussions
-    about: Usage questions belong here, not in the issue tracker. / پرسش‌های استفاده اینجا مطرح شوند، نه در بخش مشکل‌ها.
+    about: Complete. New versions ship when a feature earns its place or a fix is needed. / کامل است. نسخه تازه وقتی می‌آید که قابلیتی جایش را به دست آورده باشد یا اصلاحی لازم باشد.
   - name: Security issue / مشکل امنیتی
     url: https://github.com/byB8/focus-reader/security/advisories/new
-    about: Report privately, not as a public issue. / خصوصی گزارش دهید، نه به‌صورت مشکل عمومی.
+    about: Report privately, not as a public issue. / خصوصی گزارش دهید، نه به شکل Issue عمومی.

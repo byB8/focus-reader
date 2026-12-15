@@ -14,7 +14,7 @@ Focus Reader lifts your selection out of the page and into a quiet panel: no ads
 
 HOW TO OPEN IT
 • A small button that appears next to your selection
-• A keyboard shortcut (Ctrl+Shift+Y, editable)
+• Keyboard shortcuts: Alt+R opens the reader, Alt+T opens it translated (both editable)
 • The right-click menu
 Each one can be switched off, so you keep only the trigger you actually use.
 
@@ -27,7 +27,7 @@ READING
 
 WORKING WITH THE TEXT
 • Copy, or download as a plain text file
-• Read aloud with your browser's built-in speech
+• Read aloud with your system's voices, or an optional online voice for languages your system lacks
 • Clean up: fixes Arabic ya and kaf in Persian text, removes tatweel, diacritics and invisible characters, converts Arabic-Indic digits, rejoins hyphen-split words, tidies spacing
 • Edit mode with bold, italic, underline, undo, and restore-original
 • Save texts to a local library with their source and date
@@ -49,26 +49,30 @@ KEEPS THE FORMATTING
 Headings, bold, italics, lists, quotes, links, tables and code blocks come across from the page instead of collapsing into flat text.
 
 BRING YOUR OWN AI (optional)
-Connect your own OpenAI, Claude, Gemini, or OpenAI-compatible API key and get summarize, key points, translate, explain simply, fix grammar, and a free-form question box — right inside the panel. No account, no subscription, no middleman: requests go straight from your browser to the provider you chose. Leave it empty and the extension never touches the network.
+Connect your own OpenAI, Claude, Gemini, or OpenAI-compatible API key and get summarize, key points, translate, explain simply, fix grammar, and a free-form question box — right inside the panel. No account, no subscription, no middleman: requests go straight from your browser to the provider you chose. Leave it empty and no AI request is ever made.
 
 PRIVACY
-No servers of ours. No analytics. Your text never leaves your browser, and saved texts live only in your own browser storage.
+No servers of ours. No analytics. Text leaves your browser only for online translation, the online voice, or AI requests you set up, and each one can be switched off. Saved texts live only in your own browser storage.
 
 Interface available in English and Persian.
 
-OPEN SOURCE
-The full source is on GitHub, with nothing hidden: github.com/byB8/focus-reader
+SOURCE AVAILABLE
+The full source is on GitHub under the Sustainable Use License: github.com/byB8/focus-reader
 
-byB8 — https://by.b8hnam.com/focus-reader/
+Website: https://by.b8hnam.com/builds/focus-reader/
+byB8 — https://by.b8hnam.com/
+
+## Website
+https://by.b8hnam.com/builds/focus-reader/
+
+## Privacy policy URL
+https://by.b8hnam.com/builds/focus-reader/privacy/?lang=en
 
 ## Category
 Productivity
 
 ## Language
 English (also localized in Persian)
-
-sidePanel:
-Offers the reader as a Chrome side panel, so a text can stay open while the user keeps browsing.
 
 ## Permission justifications
 
@@ -87,10 +91,19 @@ Injects the content script into tabs that were already open when the extension w
 activeTab:
 Lets the "Read this page" and "Saved texts" buttons in the popup act on the tab the user is currently viewing.
 
+sidePanel:
+Offers the reader as a Chrome side panel, so a text can stay open while the user keeps browsing.
+
+tts:
+Reads the panel's text aloud with the voices installed on the user's system, only when the user presses Read aloud.
+
+offscreen:
+Plays the optional online voice. A service worker cannot play audio, so a hidden offscreen document does it. It is created only when the user presses Read aloud with the online voice switched on, and it plays audio and nothing else.
+
 Remote code: No. All code and the bundled font ship inside the package.
 
 Data usage disclosures:
-The extension collects nothing. The translation feature may send the text being read to Google's public translate endpoint when Chrome's on-device engine cannot handle the language pair; this is user-controllable in settings. The optional AI feature sends the text the user is viewing, plus the user's own API key, directly from the user's browser to the AI provider the user configured. The developer runs no server and receives no data. The feature is inactive until the user enters a key.
+The extension collects nothing. The translation feature may send the text being read to Google's public translate endpoint when Chrome's on-device engine cannot handle the language pair; this is user-controllable in settings. The optional online voice, off by default, sends the text being read aloud to a remote voice offered by Chrome or to Google's public text-to-speech endpoint. The optional AI feature sends the text the user is viewing, plus the user's own API key, directly from the user's browser to the AI provider the user configured. The developer runs no server and receives no data. The feature is inactive until the user enters a key.
 
 ## Screenshot plan (1280×800, five images)
 1. Persian article with the panel open, light theme, panel centered.

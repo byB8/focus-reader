@@ -8,7 +8,7 @@
  * SPDX-License-Identifier: SUL-1.0
  */
 
-/* Focus Reader — settings · byB8 · https://by.b8hnam.com/focus-reader/ */
+/* Focus Reader — settings · byB8 · https://by.b8hnam.com/builds/focus-reader/ */
 
 const TRIGGERS = { trgButton: true, trgKey: true, trgMenu: true };
 const SEGMENTS = { theme: "system", fontFamily: "vazir", lineHeight: 2 };
@@ -203,7 +203,9 @@ document.getElementById("aiTest").addEventListener("click", (event) => {
         else {
           aiNote.textContent = res.error === "NO_KEY"
             ? chrome.i18n.getMessage("aiNotSet")
-            : `${chrome.i18n.getMessage("aiFailed")}: ${res.error}`;
+            : res.error === "INSECURE_BASE"
+              ? chrome.i18n.getMessage("msgInsecureBase")
+              : `${chrome.i18n.getMessage("aiFailed")}: ${res.error}`;
         }
       }
     );
