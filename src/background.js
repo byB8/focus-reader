@@ -137,14 +137,12 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 
   if (msg.type === "B8_SIDE") {
     if (tabId == null) { sendResponse({ ok: false }); return true; }
-    chrome.storage.session.set({ [`side:${tabId}`]: msg.payload || null }, () => {
-      try {
-        chrome.sidePanel.open({ tabId });
-        sendResponse({ ok: true });
-      } catch (err) {
-        sendResponse({ ok: false, error: String(err.message || err) });
-      }
-    });
+    // open() must run while the click that asked for it still counts as a
+    // user gesture, so it goes first; the panel picks the text up from storage
+    chrome.sidePanel.open({ tabId })
+      .then(() => chrome.storage.session.set({ [`side:${tabId}`]: msg.payload || null }))
+      .then(() => sendResponse({ ok: true }))
+      .catch((err) => sendResponse({ ok: false, error: String(err.message || err) }));
     return true;
   }
 

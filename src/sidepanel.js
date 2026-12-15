@@ -81,7 +81,11 @@ function load() {
 }
 load();
 chrome.tabs.onActivated.addListener(load);
-setInterval(load, 4000);
+chrome.windows.onFocusChanged.addListener(load);
+// reload only when a window sends new text, so a translation on screen stays
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === "session" && Object.keys(changes).some((key) => key.startsWith("side:"))) load();
+});
 
 copyBtn.addEventListener("click", () => {
   navigator.clipboard.writeText(reader.innerText).then(() => {
