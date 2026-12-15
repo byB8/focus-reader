@@ -10,6 +10,30 @@ This is a personal project, updated when there's time for it — see the README 
 
 Nothing yet.
 
+## [2.0.0] — unreleased
+
+### Changed
+
+- **License** — Focus Reader is now under the [Sustainable Use License 1.0](LICENSE): free to use and modify for personal use or inside your own organization, and to share free of charge for non-commercial purposes; selling it or offering it as a paid service is not permitted. Versions 1.8.0 to 1.9.3 remain under the GPL-3.0-or-later as released. The name, the byB8 and B8hnam names, and the icons stay outside the license ([TRADEMARK.md](TRADEMARK.md)).
+- **Contributions** — ideas and bug reports are welcome as issues; pull requests are not accepted.
+- **Reading aloud** — the voice now plays in the extension instead of the page. System voices are spoken in short pieces through Chrome's speech engine, so long texts no longer cut off or stall, and only one voice plays at a time. The online voice plays in a hidden extension page, where a site's media rules cannot block it, and starts after the first sentence instead of after the whole text has downloaded. Two permissions are added for this: `tts` and `offscreen`.
+- **Default AI models** — `gpt-6-luna`, `claude-sonnet-5-5` and `gemini-3.8-flash`. A model typed in the settings still takes priority. OpenAI-compatible requests no longer send a temperature.
+- **Signature** — the byB8 signature in the popup and the side panel links to [by.b8hnam.com](https://by.b8hnam.com/); the console badge uses the byB8 blue.
+- **Reader windows** use a closed shadow root, so page scripts cannot reach into them.
+
+### Fixed
+
+- **Reading aloud started twice** when the voice list loaded late.
+- **Arabic and Hebrew text were read as Persian.** Each now gets its own language, and Persian is no longer sent to the online voice, which has none.
+- **Failed reading stopped without a word.** It now says why.
+- **The side panel wiped a translation** by reloading every 4 seconds. It now reloads only when new text arrives, the tab changes, or the browser window gains focus.
+- **The side panel sometimes did not open**, because it was asked to open after the click no longer counted as a user action.
+- **Clean-up damaged Arabic text** — the Persian-only fixes (Arabic yeh and kaf, Arabic-Indic digits, diacritics) now run only on Persian text.
+- **Pinned windows opened twice on single-page sites.**
+- **Languages were out of step after an AI result** — an AI translation now joins the other languages, and any other AI result becomes the text that later translations start from. Reset clears the stored languages too.
+- **Escape closed a window while you were typing on the page.** It now closes only the window that has the keyboard focus.
+- **The window limit could close a pinned window.** Pinned windows are never closed to make room.
+
 ## [1.9.3] — 2026-08-08
 
 ### Added
