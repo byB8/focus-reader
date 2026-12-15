@@ -19,9 +19,9 @@ const TRIGGER_DEFAULTS = { trgButton: true, trgKey: true, trgMenu: true };
 
 const AI_DEFAULTS = { aiProvider: "openai", aiKey: "", aiModel: "", aiBase: "" };
 const AI_FALLBACK = {
-  openai:    { base: "https://api.openai.com/v1", model: "gpt-4o-mini" },
-  anthropic: { base: "https://api.anthropic.com", model: "claude-sonnet-5" },
-  gemini:    { base: "https://generativelanguage.googleapis.com/v1beta", model: "gemini-2.5-flash" },
+  openai:    { base: "https://api.openai.com/v1", model: "gpt-6-luna" },
+  anthropic: { base: "https://api.anthropic.com", model: "claude-sonnet-5-5" },
+  gemini:    { base: "https://generativelanguage.googleapis.com/v1beta", model: "gemini-3.8-flash" },
   custom:    { base: "", model: "" }
 };
 
@@ -391,7 +391,8 @@ async function runAI(task, text, instruction) {
   } else {
     url = `${base}/chat/completions`;
     headers["Authorization"] = "Bearer " + key;
-    payload = { model, temperature: 0.3, messages: [{ role: "system", content: system }, { role: "user", content: body }] };
+    // no temperature: current reasoning models reject anything but the default
+    payload = { model, messages: [{ role: "system", content: system }, { role: "user", content: body }] };
   }
 
   const response = await fetch(url, { method: "POST", headers, body: JSON.stringify(payload) });

@@ -17,9 +17,9 @@ const AI = { aiProvider: "openai", aiKey: "", aiModel: "", aiBase: "" };
 const LANGS = ["fa", "en", "ar", "ku", "tr", "de", "fr", "es", "ru", "zh", "hi", "ja"];
 
 const AI_HINTS = {
-  openai:    { model: "gpt-4o-mini", base: "https://api.openai.com/v1" },
-  anthropic: { model: "claude-sonnet-5", base: "https://api.anthropic.com" },
-  gemini:    { model: "gemini-2.5-flash", base: "https://generativelanguage.googleapis.com/v1beta" },
+  openai:    { model: "gpt-6-luna", base: "https://api.openai.com/v1" },
+  anthropic: { model: "claude-sonnet-5-5", base: "https://api.anthropic.com" },
+  gemini:    { model: "gemini-3.8-flash", base: "https://generativelanguage.googleapis.com/v1beta" },
   custom:    { model: "model-name", base: "https://…/v1" }
 };
 
