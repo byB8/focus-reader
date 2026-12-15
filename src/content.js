@@ -483,7 +483,8 @@
     host = document.createElement("div");
     host.id = "b8-focus-reader";
     host.style.cssText = "all:initial;position:static;";
-    shadow = host.attachShadow({ mode: "open" });
+    // closed: page scripts cannot reach in through host.shadowRoot
+    shadow = host.attachShadow({ mode: "closed" });
 
     const style = document.createElement("style");
     style.textContent = CSS;
@@ -535,10 +536,14 @@
     document.addEventListener("keydown", (e) => {
       if (e.key !== "Escape") return;
       if (bubble.classList.contains("on")) { hideBubble(); return; }
-      const top = frontWin();
-      if (!top) return;
+      // Escape belongs to the page unless the keyboard is inside a window.
+      // The shadow root is closed, so the event path stops at the host;
+      // the focused element is read from the root itself.
+      const active = document.activeElement === host ? shadow.activeElement : null;
+      const target = active && wins.find((w) => w.el.contains(active));
+      if (!target) return;
       e.preventDefault();
-      closeWin(top);
+      closeWin(target);
     }, true);
 
     if (IS_TOP) {
