@@ -8,6 +8,12 @@ Focus Reader is complete. New versions ship when a feature earns its place or a 
 
 ## [Unreleased]
 
+## [2.0.2] — 2026-12-15
+
+### Fixed
+
+- **Light theme surfaces** — buttons, option rows and fields use a soft tinted background with a fine edge, matching how the dark theme sets them apart; the darker field edge from 2.0.1 is gone.
+
 ## [2.0.1] — 2026-12-15
 
 ### Fixed
@@ -122,7 +128,8 @@ First public release. Earlier versions were private builds used by the author an
 - The content script stays inert until first use — four passive listeners on page load and nothing else.
 - No servers, no analytics, no accounts. See `PRIVACY.md`.
 
-[Unreleased]: https://github.com/byB8/focus-reader/compare/v2.0.1...HEAD
+[Unreleased]: https://github.com/byB8/focus-reader/compare/v2.0.2...HEAD
+[2.0.2]: https://github.com/byB8/focus-reader/compare/v2.0.1...v2.0.2
 [2.0.1]: https://github.com/byB8/focus-reader/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/byB8/focus-reader/compare/v1.9.3...v2.0.0
 [1.9.3]: https://github.com/byB8/focus-reader/compare/v1.9.2...v1.9.3
