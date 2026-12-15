@@ -395,7 +395,7 @@
     "message": "Use an online voice when your system has none"
   },
   "ttsWebHint": {
-    "message": "Persian and many other languages have no voice installed on Windows. This fetches one, through the same unofficial Google endpoint."
+    "message": "Fetches a voice for languages your system has none for, through the same unofficial Google endpoint. Persian is not included."
   },
   "msgVoiceFailed": {
     "message": "The voice could not be played."

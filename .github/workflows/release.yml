@@ -108,11 +108,7 @@ jobs:
             echo ""
             echo "**Install:** download \`${{ steps.build.outputs.name }}\`, unzip it somewhere permanent, open \`chrome://extensions\`, turn on Developer mode, and use **Load unpacked** on the unzipped folder."
             echo ""
-            echo "**نصب:** پرونده‌ی \`${{ steps.build.outputs.name }}\` را دریافت کنید، جایی که جابه‌جا نمی‌شود از حالت فشرده خارج کنید، به \`chrome://extensions\` بروید، Developer mode را روشن کنید و با **Load unpacked** پوشه را انتخاب کنید."
-            echo ""
-            echo "This is a personal project, updated when there's time for it — see the README for how it's maintained."
-            echo ""
-            echo "این یک پروژه‌ی شخصی است، هروقت وقتش برسد به‌روزرسانی می‌شود — نحوه‌ی نگهداری‌اش را در README بخوانید."
+            echo "**نصب:** فایل \`${{ steps.build.outputs.name }}\` را دانلود کنید، در جایی ثابت از حالت فشرده خارج کنید، به \`chrome://extensions\` بروید، Developer mode را روشن کنید و با **Load unpacked** پوشه را انتخاب کنید."
           } >> notes.md
 
       - name: Publish the release

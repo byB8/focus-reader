@@ -10,7 +10,7 @@
 
 /* ============================================================
  *  Focus Reader — background service worker
- *  byB8 · https://by.b8hnam.com/focus-reader/
+ *  byB8 · https://by.b8hnam.com/builds/focus-reader/
  *  ============================================================ */
 
 const MENU_OPEN = "b8-open";

@@ -4,7 +4,7 @@ All notable changes to Focus Reader are recorded here.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The `version` field in `src/manifest.json` is the single source of truth; every release tag must match it.
 
-This is a personal project, updated when there's time for it — see the README for how it's maintained. Gaps between entries are expected and are not a sign that anything is wrong.
+Focus Reader is complete. New versions ship when a feature earns its place or a fix is needed; there is no release schedule.
 
 ## [Unreleased]
 
@@ -19,6 +19,8 @@ Nothing yet.
 - **Reading aloud** — the voice now plays in the extension instead of the page. System voices are spoken in short pieces through Chrome's speech engine, so long texts no longer cut off or stall, and only one voice plays at a time. The online voice plays in a hidden extension page, where a site's media rules cannot block it, and starts after the first sentence instead of after the whole text has downloaded. Two permissions are added for this: `tts` and `offscreen`.
 - **Default AI models** — `gpt-6-luna`, `claude-sonnet-5-5` and `gemini-3.8-flash`. A model typed in the settings still takes priority. OpenAI-compatible requests no longer send a temperature.
 - **Signature** — the byB8 signature in the popup and the side panel links to [by.b8hnam.com](https://by.b8hnam.com/); the console badge uses the byB8 blue.
+- **Website** — moved to [by.b8hnam.com/builds/focus-reader](https://by.b8hnam.com/builds/focus-reader/); `homepage_url` in the manifest follows it.
+- **Documentation** — the README, CONTRIBUTING, privacy policy and store copy now match the new license, the issues-only contribution model and the current permissions.
 - **Reader windows** use a closed shadow root, so page scripts cannot reach into them.
 - **Keyboard shortcuts** — the reader opens with `Alt + R` instead of `Ctrl + B`, which took bold away from Gmail, Google Docs and other editors; translation stays on `Alt + T`. On macOS both use Control (`Control + R`, `Control + T`) instead of Command and Option. Chrome keeps the keys an existing installation already has, so after updating, check them on the settings page or at `chrome://extensions/shortcuts`.
 

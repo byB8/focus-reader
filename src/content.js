@@ -12,7 +12,7 @@
  *  Focus Reader
  *  Selected text, in windows that read well — RTL and LTR.
  *
- *  byB8 · https://by.b8hnam.com/focus-reader/
+ *  byB8 · https://by.b8hnam.com/builds/focus-reader/
  *
  *  Performance contract: a handful of passive listeners and
  *  nothing else until the reader is opened. No DOM, no storage

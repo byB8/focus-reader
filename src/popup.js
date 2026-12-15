@@ -8,7 +8,7 @@
  * SPDX-License-Identifier: SUL-1.0
  */
 
-/* Focus Reader — settings · byB8 · https://by.b8hnam.com/focus-reader/ */
+/* Focus Reader — settings · byB8 · https://by.b8hnam.com/builds/focus-reader/ */
 
 const TRIGGERS = { trgButton: true, trgKey: true, trgMenu: true };
 const SEGMENTS = { theme: "system", fontFamily: "vazir", lineHeight: 2 };

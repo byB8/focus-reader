@@ -20,13 +20,10 @@ https://github.com/user-attachments/assets/797e61bd-945e-49c3-a3f2-b2ff4a473d1b
 
 ## About this project
 
-Focus Reader is a personal tool — built for the author's own use, and released because it might be useful to others too. There's no public roadmap and no support commitment. Updates happen when something in daily use needs fixing, when an idea is worth building, or simply when there's time for it — not on a schedule.
+Focus Reader is complete. New versions ship when a feature earns its place or a fix is needed; there is no release schedule.
 
-Practically, that means:
-
-- Issues and pull requests are read, but there's no promised response time and no guarantee anything gets acted on.
-- New releases show up when they show up. There's no calendar behind them.
-- If Chrome changes something and it breaks the extension, it gets fixed when it gets fixed.
+- Bugs and ideas go to [Issues](../../issues). [CONTRIBUTING.md](CONTRIBUTING.md) explains what makes a useful report. Pull requests are not accepted.
+- Security reports go through private vulnerability reporting. See [SECURITY.md](SECURITY.md).
 
 ---
 
@@ -45,7 +42,7 @@ Requires Chrome 116 or newer. Chrome 138+ additionally enables the on-device tra
 
 ### From the Chrome Web Store
 
-Not published there at the moment. If that changes, the link will appear here.
+Not in the Chrome Web Store yet. Install from source as above.
 
 ---
 
@@ -122,16 +119,6 @@ TRADEMARK.md          what the license does not cover
 
 There is no build step. Edit a file in `src/`, reload the extension on `chrome://extensions`, done.
 
-## Releases
-
-Pushing a tag such as `v1.9.0` triggers [`.github/workflows/release.yml`](.github/workflows/release.yml), which checks that the tag matches the `version` field in `src/manifest.json`, zips the **contents** of `src/` (Chrome requires `manifest.json` at the root of the archive), and publishes the zip as a GitHub release asset. See [CONTRIBUTING.md](CONTRIBUTING.md) for the exact steps.
-
-## Contributing
-
-Read [About this project](#about-this-project) first, then [CONTRIBUTING.md](CONTRIBUTING.md).
-
----
-
 ## License
 
 [Sustainable Use License 1.0](LICENSE). Use and modify Focus Reader for personal use or inside your own organization, and share it free of charge for non-commercial purposes. Selling it, or offering it as a paid service, is not permitted. Versions 1.8.0 to 1.9.3 remain under the GPL-3.0-or-later as released.
@@ -144,8 +131,6 @@ Vazirmatn by Saber Rastikerdar, SIL Open Font License 1.1 — see `src/fonts/VAZ
 
 ---
 
-## If it's useful to you
+## Support
 
-Focus Reader has no server, no analytics, and no accounts — which is the point, but it also means there is no way of knowing whether anyone out there is using it. A [star on GitHub](https://github.com/byB8/focus-reader) is the only signal that reaches me, and it costs you one click.
-
-Nothing else is asked for. The extension is free, stays free, and will never show you this again.
+If Focus Reader is part of your day, a [star on GitHub](https://github.com/byB8/focus-reader) is the way to say so. With no analytics, it is the only signal that reaches byB8.

@@ -1,10 +1,10 @@
 # Privacy Policy — Focus Reader
 
-Last updated: 2026
+Last updated: December 16, 2026
 
 ## Short version
 
-Focus Reader does not collect, transmit, or sell any data. Nothing leaves your browser.
+Focus Reader collects and sells nothing, and the developer runs no server. Text leaves your browser only for features that need the network and that you use: online translation, the online voice, and AI requests with your own key.
 
 ## What the extension handles
 
@@ -13,13 +13,13 @@ Focus Reader does not collect, transmit, or sell any data. Nothing leaves your b
 - **Pinned windows and the side panel.** Their contents are held in `chrome.storage.session`, which Chrome clears when the browser closes, and are deleted as soon as the tab is closed. They never leave the device.
 - **Read aloud.** Your system's voices are used by default and involve no network. If you switch on the online voice, the text is sent to Google's public text-to-speech endpoint, with the same caveat as online translation.
 - **Your settings.** Which triggers are enabled, the theme, the font, the text size, and the line spacing are stored through `chrome.storage.sync`, which means Chrome may sync them to your other signed-in devices. That syncing is handled by Chrome itself, not by the developer.
-
 - **AI requests (optional, off until you set it up).** If you enter an API key, the text currently shown in the panel and your chosen instruction are sent directly from your browser to the provider you selected — OpenAI, Anthropic, Google, or a custom endpoint you typed in. The developer operates no server and never receives that text. Your API key is stored locally through `chrome.storage.local` and is sent only to that provider. What the provider does with the text is governed by that provider's own policy. Leave the key empty and no request is ever made.
+- **Translation.** Chrome's built-in on-device engine is tried first; when it runs, the text never leaves your machine. If it is unavailable and the online-translation switch is on (it is on by default), the text of the panel is sent to Google's public translate endpoint to be translated. No account, no key, and no identifier of yours is attached — but the text does leave your browser in that case. Turn the switch off in settings if you would rather it never did.
 
 ## What the extension does not do
 
 - No servers of ours, no analytics, no tracking, no advertising.
-- No network requests except the AI calls you explicitly trigger with your own key. The bundled font ships inside the extension.
+- No network requests except online translation, the online voice, and the AI calls you trigger with your own key. The bundled font ships inside the extension.
 - No reading or logging of page content unless you actively trigger the panel.
 - Nothing is shared with the developer or with any third party.
 
@@ -29,9 +29,13 @@ Focus Reader does not collect, transmit, or sell any data. Nothing leaves your b
 - `contextMenus` — adds the right-click entry.
 - `storage` — saves your settings and your saved texts, locally.
 - `scripting`, `activeTab` — lets the panel work on tabs that were already open when the extension was installed or updated.
-
-- **Translation.** Chrome's built-in on-device engine is tried first; when it runs, the text never leaves your machine. If it is unavailable and the online-translation switch is on (it is on by default), the text of the panel is sent to Google's public translate endpoint to be translated. No account, no key, and no identifier of yours is attached — but the text does leave your browser in that case. Turn the switch off in settings if you would rather it never did.
+- `sidePanel` — shows the reader in Chrome's side panel.
+- `tts` — reads text aloud with your system's voices.
+- `offscreen` — plays the optional online voice.
 
 ## Contact
 
-byB8 — https://by.b8hnam.com/focus-reader/
+Questions about this policy: open an issue at https://github.com/byB8/focus-reader/issues
+
+Website: https://by.b8hnam.com/builds/focus-reader/
+byB8 — https://by.b8hnam.com/

@@ -8,7 +8,7 @@
  * SPDX-License-Identifier: SUL-1.0
  */
 
-/* Focus Reader — side panel · byB8 · https://by.b8hnam.com/focus-reader/
+/* Focus Reader — side panel · byB8 · https://by.b8hnam.com/builds/focus-reader/
  * Stays put while you browse: the panel belongs to the tab, not the page. */
 
 const LOOK = { fontSize: 19, lineHeight: 2, fontFamily: "vazir", theme: "system", accent: "brand", trTarget: "fa", trWeb: true };
