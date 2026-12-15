@@ -10,7 +10,7 @@ Focus Reader is complete. New versions ship when a feature earns its place or a 
 
 Nothing yet.
 
-## [2.0.0] — unreleased
+## [2.0.0] — 2026-12-15
 
 ### Changed
 
@@ -114,7 +114,8 @@ First public release. Earlier versions were private builds used by the author an
 - The content script stays inert until first use — four passive listeners on page load and nothing else.
 - No servers, no analytics, no accounts. See `PRIVACY.md`.
 
-[Unreleased]: https://github.com/byB8/focus-reader/compare/v1.9.3...HEAD
+[Unreleased]: https://github.com/byB8/focus-reader/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/byB8/focus-reader/compare/v1.9.3...v2.0.0
 [1.9.3]: https://github.com/byB8/focus-reader/compare/v1.9.2...v1.9.3
 [1.9.2]: https://github.com/byB8/focus-reader/compare/v1.9.1...v1.9.2
 [1.9.1]: https://github.com/byB8/focus-reader/compare/v1.9.0...v1.9.1
