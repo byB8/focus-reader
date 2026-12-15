@@ -1,22 +1,11 @@
 /*
- * Focus Reader — Copyright (C) 2026 Behnam Azimi (B8hnam)
+ * Focus Reader — Copyright © 2026 Behnam Azimi (byB8)
  *
- * This program is free software: you can redistribute it and/or modify it
- * under the terms of the GNU General Public License as published by the
- * Free Software Foundation, either version 3 of the License, or (at your
- * option) any later version.
- *
- * This program is distributed in the hope that it will be useful, but
- * WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
- * Public License for more details. You should have received a copy of the
- * GNU General Public License along with this program. If not, see
- * <https://www.gnu.org/licenses/>.
- *
+ * Licensed under the Sustainable Use License 1.0 — see LICENSE.
  * The name "Focus Reader", the byB8 and B8hnam names, and the logo and icon
- * files are NOT covered by this licence — see TRADEMARK.md.
+ * files are not covered by the license — see TRADEMARK.md.
  *
- * SPDX-License-Identifier: GPL-3.0-or-later
+ * SPDX-License-Identifier: SUL-1.0
  */
 
 /* ============================================================

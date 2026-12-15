@@ -75,7 +75,7 @@ jobs:
           mkdir -p dist
           # Chrome needs manifest.json at the root of the archive,
           # so we zip the *contents* of src/, not the folder itself.
-          # LICENSE and the trademark notice travel with the binary, as the GPL requires.
+          # LICENSE, the trademark notice and the privacy notice ship inside the zip.
           cp LICENSE TRADEMARK.md PRIVACY.md src/
           ( cd src && zip -q -r -X "../dist/${name}" . -x '.*' -x '__MACOSX/*' )
           rm src/LICENSE src/TRADEMARK.md src/PRIVACY.md

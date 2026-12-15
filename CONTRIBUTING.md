@@ -4,7 +4,7 @@
 
 ## Before anything else
 
-This is a personal project, built for the author's own use and released because it might help others. There's no support commitment and no promised response time on issues or pull requests. If you need a version with guaranteed maintenance, fork it — the GPL exists for exactly this.
+This is a personal project, built for the author's own use and released because it might help others. There's no support commitment and no promised response time on issues or pull requests.
 
 That said, contributions are genuinely welcome, and a good pull request is the fastest path from "this is broken" to "this is fixed".
 
@@ -45,7 +45,7 @@ Where things live:
 - Say what you tested, on which Chrome version and operating system, and with which languages.
 - Add an entry under `## [Unreleased]` in `CHANGELOG.md`.
 - Do not bump the version in `manifest.json` — releases are cut by the author.
-- By contributing you agree your work is released under GPLv3-or-later, and that the name and logo stay outside the licence ([TRADEMARK.md](TRADEMARK.md)).
+- The code is under the [Sustainable Use License 1.0](LICENSE); the name and logo stay outside it ([TRADEMARK.md](TRADEMARK.md)).
 
 ## Cutting a release (author)
 
@@ -93,7 +93,7 @@ A version mismatch between tag and manifest fails the build on purpose. To retry
 - بنویسید چه چیزی را، با کدام نسخه‌ی کروم و کدام سیستم‌عامل و با کدام زبان‌ها آزموده‌اید.
 - در `CHANGELOG.md` زیر بخش `## [Unreleased]` یک سطر اضافه کنید.
 - شماره‌ی نسخه را در `manifest.json` تغییر ندهید — انتشار نسخه‌ها با نویسنده است.
-- با مشارکت می‌پذیرید که کارتان زیر پروانه‌ی GPLv3 یا بالاتر منتشر شود و نام و لوگو بیرون از پروانه بماند ([TRADEMARK.md](TRADEMARK.md)).
+- کد زیر [Sustainable Use License 1.0](LICENSE) است و نام و لوگو بیرون از آن می‌ماند ([TRADEMARK.md](TRADEMARK.md)).
 
 ### انتشار نسخه (برای نویسنده)
 
