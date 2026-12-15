@@ -925,7 +925,8 @@
       case "reset":
         w.body.innerHTML = w.originalHtml;
         w.body.classList.toggle("rich", /<[a-z]/i.test(w.originalHtml));
-        w.lang = "src";
+        w.lang = "src"; w.baseLang = "";
+        w.versions = { src: w.originalHtml };
         w.dir = detectDir(w.body.innerText);
         applyLook(w); updateCount(w); markLangs(w);
         break;
@@ -1400,7 +1401,7 @@
 
     setBusy(w, false);
     flash(w, t("trFallback"));
-    askAI(w, "ask", `Translate the text into ${langLabel(target)} (language code: ${target}). Keep the tone and the line breaks. Return only the translation.`);
+    askAI(w, "ask", `Translate the text into ${langLabel(target)} (language code: ${target}). Keep the tone and the line breaks. Return only the translation.`, target);
   }
 
   /* the one-tap bubble: no window, just the meaning */
@@ -1458,7 +1459,8 @@
     }
   }
 
-  function askAI(w, task, instruction) {
+  // trTarget is set when the AI stands in for a translation engine
+  function askAI(w, task, instruction, trTarget) {
     if (w.busy) return;
     const text = w.body.innerText.trim();
     if (!text) { flash(w, t("msgNoSelection")); return; }
@@ -1472,8 +1474,18 @@
         if (!res.ok) { flash(w, res.error === "NO_KEY" ? t("aiNotSet") : `${t("aiFailed")}: ${res.error}`); return; }
         w.body.textContent = res.text;
         w.body.classList.remove("rich");
+        if (trTarget) {
+          // a translation: the original stays, this joins the other languages
+          w.versions[trTarget] = w.body.innerHTML;
+          w.lang = trTarget;
+        } else {
+          // a new text: earlier translations describe the old one, so they go,
+          // and translating from here starts from this result
+          w.versions = { src: w.body.innerHTML };
+          w.lang = "src"; w.baseLang = "";
+        }
         w.dir = detectDir(res.text);
-        applyLook(w); updateCount(w);
+        applyLook(w); updateCount(w); markLangs(w);
         w.body.parentElement.scrollTop = 0;
         showAI(w, false); showTranslate(w, false);
         w.aiInput.value = "";
