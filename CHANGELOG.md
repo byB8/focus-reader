@@ -21,6 +21,8 @@ Nothing yet.
 - **Signature** — the byB8 signature in the popup and the side panel links to [by.b8hnam.com](https://by.b8hnam.com/); the console badge uses the byB8 blue.
 - **Website** — moved to [by.b8hnam.com/builds/focus-reader](https://by.b8hnam.com/builds/focus-reader/); `homepage_url` in the manifest follows it.
 - **Documentation** — the README, CONTRIBUTING, privacy policy and store copy now match the new license, the issues-only contribution model and the current permissions.
+- **Voices that leave the device** — a remote system voice, which sends the text to its provider, is now used only when the online voice is switched on. By default, reading aloud stays on the device.
+- **Custom AI addresses** must use https. Plain http is accepted only for this computer and the local network, so the API key never crosses the internet unencrypted.
 - **Reader windows** use a closed shadow root, so page scripts cannot reach into them.
 - **Keyboard shortcuts** — the reader opens with `Alt + R` instead of `Ctrl + B`, which took bold away from Gmail, Google Docs and other editors; translation stays on `Alt + T`. On macOS both use Control (`Control + R`, `Control + T`) instead of Command and Option. Chrome keeps the keys an existing installation already has, so after updating, check them on the settings page or at `chrome://extensions/shortcuts`.
 

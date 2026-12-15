@@ -203,7 +203,9 @@ document.getElementById("aiTest").addEventListener("click", (event) => {
         else {
           aiNote.textContent = res.error === "NO_KEY"
             ? chrome.i18n.getMessage("aiNotSet")
-            : `${chrome.i18n.getMessage("aiFailed")}: ${res.error}`;
+            : res.error === "INSECURE_BASE"
+              ? chrome.i18n.getMessage("msgInsecureBase")
+              : `${chrome.i18n.getMessage("aiFailed")}: ${res.error}`;
         }
       }
     );

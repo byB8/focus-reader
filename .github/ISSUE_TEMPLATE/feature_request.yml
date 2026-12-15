@@ -1,22 +1,20 @@
 name: Feature idea / پیشنهاد قابلیت
-description: Suggest something — with realistic expectations. / پیشنهاد بدهید، با انتظار واقع‌بینانه.
+description: Suggest a feature. / یک قابلیت پیشنهاد بدهید.
 title: "[Idea] "
 labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
       value: |
-        This is a personal project with no public roadmap — ideas are read and kept as a record, but there's no guarantee anything gets built unless it's also something the author wants for their own use.
+        Describe the problem before the solution; the problem decides whether a feature earns its place.
 
-        این یک پروژه‌ی شخصی است و نقشه‌ی راه عمومی ندارد — پیشنهادها خوانده و ثبت می‌شوند، اما تضمینی نیست ساخته شوند مگر اینکه نویسنده هم برای استفاده‌ی خودش همان را بخواهد.
+        اول مشکل را بنویسید، بعد راه‌حل؛ همان مشکل است که تعیین می‌کند قابلیتی جایش را به دست می‌آورد یا نه.
 
   - type: checkboxes
     id: checks
     attributes:
       label: Before you start / پیش از شروع
       options:
-        - label: I understand this may never be built. / می‌دانم که ممکن است هرگز ساخته نشود.
-          required: true
         - label: I searched existing issues. / مشکل‌ها و پیشنهادهای ثبت‌شده را جست‌وجو کردم.
           required: true
 

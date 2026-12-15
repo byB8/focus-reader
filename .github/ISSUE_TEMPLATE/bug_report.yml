@@ -6,9 +6,9 @@ body:
   - type: markdown
     attributes:
       value: |
-        This is a personal project without a support commitment — see the [README](https://github.com/byB8/focus-reader#about-this-project) for how it's maintained. Your report will be read, but there's no promised response time or guarantee of a fix.
+        Include your Chrome version, your operating system, and the steps that cause the problem.
 
-        این یک پروژه‌ی شخصی است و تعهد پشتیبانی ندارد — نحوه‌ی نگهداری‌اش را در [README](https://github.com/byB8/focus-reader#about-this-project) بخوانید. گزارش شما خوانده می‌شود، اما زمان پاسخ‌گویی یا تضمینی برای رفع آن وجود ندارد.
+        نسخه کروم، سیستم‌عامل و قدم‌هایی را که به مشکل می‌رسند بنویسید.
 
         You can write in English or Persian. / می‌توانید انگلیسی یا فارسی بنویسید.
 
@@ -21,7 +21,7 @@ body:
           required: true
         - label: I searched existing issues, open and closed. / مشکل‌های ثبت‌شده را، باز و بسته، جست‌وجو کردم.
           required: true
-        - label: I checked that the problem still happens with all other extensions disabled. / بررسی کردم که با خاموش‌بودن بقیه‌ی افزونه‌ها هم مشکل تکرار می‌شود.
+        - label: I checked that the problem still happens with all other extensions disabled. / بررسی کردم که با خاموش‌بودن بقیه افزونه‌ها هم مشکل تکرار می‌شود.
           required: true
 
   - type: textarea
@@ -48,13 +48,13 @@ body:
     id: url
     attributes:
       label: Page address / نشانی صفحه
-      description: A public page where it happens, if the problem is site-specific. / اگر مشکل به یک سایت خاص مربوط است، نشانی یک صفحه‌ی عمومی که در آن رخ می‌دهد.
+      description: A public page where it happens, if the problem is site-specific. / اگر مشکل به یک سایت خاص مربوط است، نشانی یک صفحه عمومی که در آن رخ می‌دهد.
 
   - type: input
     id: version
     attributes:
-      label: Extension version / نسخه‌ی افزونه
-      description: From `chrome://extensions`. / از صفحه‌ی chrome://extensions.
+      label: Extension version / نسخه افزونه
+      description: From `chrome://extensions`. / از صفحه chrome://extensions.
       placeholder: "1.8.0"
     validations:
       required: true
@@ -63,7 +63,7 @@ body:
     id: chrome
     attributes:
       label: Browser and version / مرورگر و نسخه‌اش
-      description: From `chrome://version`. Include the operating system. / از صفحه‌ی chrome://version. سیستم‌عامل را هم بنویسید.
+      description: From `chrome://version`. Include the operating system. / از صفحه chrome://version. سیستم‌عامل را هم بنویسید.
       placeholder: "Chrome 138.0.7204.93 — Windows 11"
     validations:
       required: true
@@ -83,7 +83,7 @@ body:
         - Settings, shortcuts / تنظیمات و میانبرها
         - Side panel / پنل کناری
         - Performance / کارایی
-        - Persian, right-to-left, translation of the interface / فارسی، راست‌چین و ترجمه‌ی رابط
+        - Persian, right-to-left, translation of the interface / فارسی، راست‌چین و ترجمه رابط
         - Something else / چیز دیگری
     validations:
       required: true

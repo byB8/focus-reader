@@ -397,6 +397,9 @@
   "ttsWebHint": {
     "message": "Fetches a voice for languages your system has none for, through the same unofficial Google endpoint. Persian is not included."
   },
+  "msgInsecureBase": {
+    "message": "Use an https address. Plain http works only for addresses on this computer or your local network."
+  },
   "msgVoiceFailed": {
     "message": "The voice could not be played."
   },

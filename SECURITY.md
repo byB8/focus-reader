@@ -8,9 +8,7 @@ Please state what an attacker could actually do — read a page the user did not
 
 ## What to expect
 
-This is a personal project without a support commitment — see the [README](https://github.com/byB8/focus-reader#about-this-project). There's no promised response time and no guarantee of a fix. A report will be read, and a genuine vulnerability will be acknowledged publicly here, but a fix may take a while or may not land at all. A pull request with a fix is the fastest path.
-
-Only the latest release is looked at. Older versions get nothing.
+Every report is read. A confirmed vulnerability is fixed in a new release and credited in the advisory, unless you ask not to be named. Only the latest release receives fixes.
 
 ## Design notes that are relevant to reports
 
