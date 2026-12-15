@@ -397,6 +397,9 @@
   "ttsWebHint": {
     "message": "Persian and many other languages have no voice installed on Windows. This fetches one, through the same unofficial Google endpoint."
   },
+  "msgVoiceFailed": {
+    "message": "The voice could not be played."
+  },
   "msgNoVoice": {
     "message": "Your system has no voice for this language."
   },
