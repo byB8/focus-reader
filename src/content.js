@@ -1149,26 +1149,35 @@
     flash(w, downloadNote(saveFile(name + ".txt", w.body.innerText, "text/plain;charset=utf-8")));
   }
 
-  const fixChars = (s) => s
-    .replace(/[\u00AD\u200B\u200E\u200F\u2060\uFEFF]/g, "")
-    .replace(/\u0640/g, "")
-    .replace(/[\u064B-\u0652\u0670]/g, "")
-    .replace(/\u064A/g, "\u06CC").replace(/\u0643/g, "\u06A9")
-    .replace(/[\u0660-\u0669]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 0x0660 + 0x06F0))
-    .replace(/[ \t\u00A0]+/g, " ")
-    .replace(/ +([،؛؟!:.,;?])/g, "$1")
-    .replace(/([،؛])(?=\S)/g, "$1 ");
+  // Persian-only fixes (Arabic yeh and kaf, Arabic-Indic digits, diacritics)
+  // would damage Arabic text, so they run only when the text is Persian.
+  const fixChars = (s, persian) => {
+    let out = s
+      .replace(/[\u00AD\u200B\u200E\u200F\u2060\uFEFF]/g, "")
+      .replace(/\u0640/g, "");
+    if (persian) {
+      out = out
+        .replace(/[\u064B-\u0652\u0670]/g, "")
+        .replace(/\u064A/g, "\u06CC").replace(/\u0643/g, "\u06A9")
+        .replace(/[\u0660-\u0669]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 0x0660 + 0x06F0));
+    }
+    return out
+      .replace(/[ \t\u00A0]+/g, " ")
+      .replace(/ +([،؛؟!:.,;?])/g, "$1")
+      .replace(/([،؛])(?=\S)/g, "$1 ");
+  };
 
   function cleanCurrent(w) {
     let changed = false;
+    const persian = textLang(w) === "fa";
     if (w.body.classList.contains("rich")) {
       for (const node of textNodes(w.body)) {
-        const fixed = fixChars(node.nodeValue);
+        const fixed = fixChars(node.nodeValue, persian);
         if (fixed !== node.nodeValue) { node.nodeValue = fixed; changed = true; }
       }
     } else {
       const before = w.body.innerText;
-      let after = fixChars(before).replace(/([A-Za-z\u0600-\u06FF])-\n([A-Za-z\u0600-\u06FF])/g, "$1$2");
+      let after = fixChars(before, persian).replace(/([A-Za-z\u0600-\u06FF])-\n([A-Za-z\u0600-\u06FF])/g, "$1$2");
       after = after.split("\n").map((line) => line.trim()).join("\n").replace(/\n{3,}/g, "\n\n").trim();
       if (after !== before) { w.body.textContent = after; changed = true; }
     }
@@ -1186,7 +1195,8 @@
   const SCRIPT_AR = /[\u0600-\u06FF]/;
   const SCRIPT_HE = /[\u0590-\u05FF]/;
 
-  function speechLang(w) {
+  // language of the text on screen: what translation set, else the script
+  function textLang(w) {
     if (w.lang && w.lang !== "src") return w.lang;
     if (w.baseLang) return w.baseLang;
     const sample = w.body.innerText.slice(0, 2000);
@@ -1214,7 +1224,7 @@
     w.ttsId = id;
     setSpeaking(w, true);
     try {
-      chrome.runtime.sendMessage({ type: "B8_TTS_SPEAK", id, text, lang: speechLang(w), web: !!S.ttsWeb }, (res) => {
+      chrome.runtime.sendMessage({ type: "B8_TTS_SPEAK", id, text, lang: textLang(w), web: !!S.ttsWeb }, (res) => {
         if (w.ttsId !== id) return;
         if (chrome.runtime.lastError || !res) { speechFailed(w, "VOICE_FAILED"); return; }
         if (!res.ok) { speechFailed(w, res.error); return; }
