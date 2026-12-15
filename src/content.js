@@ -1,22 +1,11 @@
 /*
- * Focus Reader — Copyright (C) 2026 Behnam Azimi (B8hnam)
+ * Focus Reader — Copyright © 2026 Behnam Azimi (byB8)
  *
- * This program is free software: you can redistribute it and/or modify it
- * under the terms of the GNU General Public License as published by the
- * Free Software Foundation, either version 3 of the License, or (at your
- * option) any later version.
- *
- * This program is distributed in the hope that it will be useful, but
- * WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
- * Public License for more details. You should have received a copy of the
- * GNU General Public License along with this program. If not, see
- * <https://www.gnu.org/licenses/>.
- *
+ * Licensed under the Sustainable Use License 1.0 — see LICENSE.
  * The name "Focus Reader", the byB8 and B8hnam names, and the logo and icon
- * files are NOT covered by this licence — see TRADEMARK.md.
+ * files are not covered by the license — see TRADEMARK.md.
  *
- * SPDX-License-Identifier: GPL-3.0-or-later
+ * SPDX-License-Identifier: SUL-1.0
  */
 
 /* ============================================================
@@ -190,7 +179,6 @@
   let host, shadow, stage, scrimEl, miniBar, bubble;
   const wins = [];
   let zTop = 10, cascade = 0, scrollBound = false, dock = null;
-  let audio = null;
 
   const LANGS = ["fa", "en", "ar", "ku", "tr", "de", "fr", "es", "ru", "zh", "hi", "ja"];
   let langNames = null;
@@ -495,7 +483,8 @@
     host = document.createElement("div");
     host.id = "b8-focus-reader";
     host.style.cssText = "all:initial;position:static;";
-    shadow = host.attachShadow({ mode: "open" });
+    // closed: page scripts cannot reach in through host.shadowRoot
+    shadow = host.attachShadow({ mode: "closed" });
 
     const style = document.createElement("style");
     style.textContent = CSS;
@@ -547,16 +536,21 @@
     document.addEventListener("keydown", (e) => {
       if (e.key !== "Escape") return;
       if (bubble.classList.contains("on")) { hideBubble(); return; }
-      const top = frontWin();
-      if (!top) return;
+      // Escape belongs to the page unless the keyboard is inside a window.
+      // The shadow root is closed, so the event path stops at the host;
+      // the focused element is read from the root itself.
+      const active = document.activeElement === host ? shadow.activeElement : null;
+      const target = active && wins.find((w) => w.el.contains(active));
+      if (!target) return;
       e.preventDefault();
-      closeWin(top);
+      closeWin(target);
     }, true);
 
     if (IS_TOP) {
-      console.log("%c Focus Reader %c byB8 · by.b8hnam.com ",
+      console.log("%c Focus Reader %c byB8 %c by.b8hnam.com ",
         "background:#411530;color:#fff;border-radius:4px 0 0 4px;padding:2px 7px",
-        "background:#ff3000;color:#fff;border-radius:0 4px 4px 0;padding:2px 7px");
+        "background:#2174B0;color:#fff;padding:2px 7px",
+        "background:#0F1316;color:#66ADE0;border-radius:0 4px 4px 0;padding:2px 7px");
     }
     repaint();
   }
@@ -567,7 +561,6 @@
   }
 
   const frontWin = () => wins.filter((w) => w.state !== "min").sort((a, b) => b.z - a.z)[0] || null;
-  const editingWin = () => wins.find((w) => w.editing) || null;
 
   function raise(w) { w.z = ++zTop; w.el.style.zIndex = String(w.z); }
 
@@ -580,7 +573,11 @@
 
   function createWin() {
     ensureStage();
-    if (wins.length >= MAX_WINS) { closeWin(wins[0], true); flashLater = t("winLimit"); }
+    if (wins.length >= MAX_WINS) {
+      // the oldest unpinned window makes room; pinned windows are never closed for it
+      const oldest = wins.find((w) => !w.pinned);
+      if (oldest) { closeWin(oldest, true); flashLater = t("winLimit"); }
+    }
 
     const el = document.createElement("div");
     el.className = "win";
@@ -685,8 +682,8 @@
       baseLang: "",         // language the text arrived in
       versions: {},         // language -> html, so switching back is instant
       originalHtml: "",
-      pinned: false,
-      editing: false, speaking: false, inLibrary: false,
+      pinned: false, pinId: "",
+      editing: false, speaking: false, ttsId: "", inLibrary: false,
       aiOpen: false, trOpen: false, busy: false,
       z: 0
     };
@@ -937,7 +934,8 @@
       case "reset":
         w.body.innerHTML = w.originalHtml;
         w.body.classList.toggle("rich", /<[a-z]/i.test(w.originalHtml));
-        w.lang = "src";
+        w.lang = "src"; w.baseLang = "";
+        w.versions = { src: w.originalHtml };
         w.dir = detectDir(w.body.innerText);
         applyLook(w); updateCount(w); markLangs(w);
         break;
@@ -958,8 +956,11 @@
 
   /* ---------- pin & side panel ---------- */
 
+  const newPinId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+
   function togglePin(w) {
     w.pinned = !w.pinned;
+    if (w.pinned && !w.pinId) w.pinId = newPinId();
     const btn = w.el.querySelector('[data-act="pin"]');
     btn.classList.toggle("active", w.pinned);
     btn.title = t(w.pinned ? "tipUnpin" : "tipPin");
@@ -976,6 +977,7 @@
   function savePins() {
     if (!IS_TOP) return;
     const payload = wins.filter((w) => w.pinned).map((w) => ({
+      pinId: w.pinId,
       html: w.body.classList.contains("rich") ? w.body.innerHTML.slice(0, 80000) : "",
       text: w.body.innerText.slice(0, 40000),
       title: w.src.textContent,
@@ -1161,26 +1163,35 @@
     flash(w, downloadNote(saveFile(name + ".txt", w.body.innerText, "text/plain;charset=utf-8")));
   }
 
-  const fixChars = (s) => s
-    .replace(/[\u00AD\u200B\u200E\u200F\u2060\uFEFF]/g, "")
-    .replace(/\u0640/g, "")
-    .replace(/[\u064B-\u0652\u0670]/g, "")
-    .replace(/\u064A/g, "\u06CC").replace(/\u0643/g, "\u06A9")
-    .replace(/[\u0660-\u0669]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 0x0660 + 0x06F0))
-    .replace(/[ \t\u00A0]+/g, " ")
-    .replace(/ +([،؛؟!:.,;?])/g, "$1")
-    .replace(/([،؛])(?=\S)/g, "$1 ");
+  // Persian-only fixes (Arabic yeh and kaf, Arabic-Indic digits, diacritics)
+  // would damage Arabic text, so they run only when the text is Persian.
+  const fixChars = (s, persian) => {
+    let out = s
+      .replace(/[\u00AD\u200B\u200E\u200F\u2060\uFEFF]/g, "")
+      .replace(/\u0640/g, "");
+    if (persian) {
+      out = out
+        .replace(/[\u064B-\u0652\u0670]/g, "")
+        .replace(/\u064A/g, "\u06CC").replace(/\u0643/g, "\u06A9")
+        .replace(/[\u0660-\u0669]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 0x0660 + 0x06F0));
+    }
+    return out
+      .replace(/[ \t\u00A0]+/g, " ")
+      .replace(/ +([،؛؟!:.,;?])/g, "$1")
+      .replace(/([،؛])(?=\S)/g, "$1 ");
+  };
 
   function cleanCurrent(w) {
     let changed = false;
+    const persian = textLang(w) === "fa";
     if (w.body.classList.contains("rich")) {
       for (const node of textNodes(w.body)) {
-        const fixed = fixChars(node.nodeValue);
+        const fixed = fixChars(node.nodeValue, persian);
         if (fixed !== node.nodeValue) { node.nodeValue = fixed; changed = true; }
       }
     } else {
       const before = w.body.innerText;
-      let after = fixChars(before).replace(/([A-Za-z\u0600-\u06FF])-\n([A-Za-z\u0600-\u06FF])/g, "$1$2");
+      let after = fixChars(before, persian).replace(/([A-Za-z\u0600-\u06FF])-\n([A-Za-z\u0600-\u06FF])/g, "$1$2");
       after = after.split("\n").map((line) => line.trim()).join("\n").replace(/\n{3,}/g, "\n\n").trim();
       if (after !== before) { w.body.textContent = after; changed = true; }
     }
@@ -1188,79 +1199,75 @@
     flash(w, changed ? t("msgCleaned") : t("msgNoChange"));
   }
 
-  /* ---------- speech ---------- */
+  /* ---------- speech ----------
+   * The voice plays in the extension, not in the page: chrome.tts for a
+   * system voice, an offscreen document for the online one. The window only
+   * asks, and follows the events it gets back.
+   */
 
-  function voiceFor(lang) {
-    const synth = window.speechSynthesis;
-    if (!synth) return null;
-    const voices = synth.getVoices() || [];
-    const code = String(lang || "en").toLowerCase().split("-")[0];
-    return voices.find((v) => String(v.lang || "").toLowerCase().split("-")[0] === code) || null;
+  const SCRIPT_FA = /[\u067E\u0686\u0698\u06AF\u06A9\u06CC]/;
+  const SCRIPT_AR = /[\u0600-\u06FF]/;
+  const SCRIPT_HE = /[\u0590-\u05FF]/;
+
+  // language of the text on screen: what translation set, else the script
+  function textLang(w) {
+    if (w.lang && w.lang !== "src") return w.lang;
+    if (w.baseLang) return w.baseLang;
+    const sample = w.body.innerText.slice(0, 2000);
+    if (SCRIPT_HE.test(sample)) return "he";
+    if (SCRIPT_FA.test(sample)) return "fa";
+    if (SCRIPT_AR.test(sample)) return "ar";
+    return w.dir === "rtl" ? "fa" : "en";
   }
 
-  function speechLang(w) {
-    if (w.lang && w.lang !== "src") return w.lang;
-    return w.dir === "rtl" ? "fa" : "en";
+  let speechSeq = 0;
+
+  function speechFailed(w, error) {
+    setSpeaking(w, false);
+    w.ttsId = "";
+    flash(w, t(error === "NO_VOICE" ? "msgNoVoice" : "msgVoiceFailed"));
   }
 
   function toggleSpeech(w) {
     if (w.speaking) { stopSpeech(w); return; }
     const text = w.body.innerText.trim();
     if (!text) return;
-    const lang = speechLang(w);
+    if (!alive()) { flash(w, t("msgStale")); return; }
 
-    const start = () => {
-      const voice = voiceFor(lang);
-      if (voice) {
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.voice = voice;
-        utter.lang = voice.lang;
-        utter.onend = () => setSpeaking(w, false);
-        utter.onerror = () => { setSpeaking(w, false); flash(w, t("msgNoVoice")); };
-        window.speechSynthesis.cancel();
-        window.speechSynthesis.speak(utter);
-        setSpeaking(w, true);
-        return;
-      }
-      if (!S.ttsWeb) { flash(w, t("msgNoVoice")); return; }
-      webSpeak(w, text, lang);
-    };
-
-    const synth = window.speechSynthesis;
-    if (synth && (!synth.getVoices() || !synth.getVoices().length)) {
-      synth.addEventListener("voiceschanged", start, { once: true });
-      setTimeout(start, 400);
-    } else {
-      start();
-    }
+    const id = `${Date.now().toString(36)}-${++speechSeq}`;
+    w.ttsId = id;
+    setSpeaking(w, true);
+    try {
+      chrome.runtime.sendMessage({ type: "B8_TTS_SPEAK", id, text, lang: textLang(w), web: !!S.ttsWeb }, (res) => {
+        if (w.ttsId !== id) return;
+        if (chrome.runtime.lastError || !res) { speechFailed(w, "VOICE_FAILED"); return; }
+        if (!res.ok) { speechFailed(w, res.error); return; }
+        if (res.engine === "web") flash(w, t("aiWorking"));
+      });
+    } catch (e) { speechFailed(w, "VOICE_FAILED"); }
   }
 
-  function webSpeak(w, text, lang) {
-    setBusy(w, true);
-    flash(w, t("aiWorking"));
-    try {
-      chrome.runtime.sendMessage({ type: "B8_TTS", text, lang }, (res) => {
-        setBusy(w, false);
-        if (chrome.runtime.lastError || !res || !res.ok || !res.clips || !res.clips.length) { flash(w, t("msgNoVoice")); return; }
-        setSpeaking(w, true);
-        let index = 0;
-        const playNext = () => {
-          if (!w.speaking || index >= res.clips.length) { setSpeaking(w, false); return; }
-          audio = new Audio(res.clips[index++]);
-          audio.onended = playNext;
-          audio.onerror = () => setSpeaking(w, false);
-          audio.play().catch(() => setSpeaking(w, false));
-        };
-        playNext();
-      });
-    } catch (e) { setBusy(w, false); flash(w, t("msgNoVoice")); }
+  function speechEvent(id, state, error) {
+    const w = wins.find((win) => win.ttsId === id);
+    if (!w) return;
+    if (state === "start") return;
+    if (state === "error") { speechFailed(w, error); return; }
+    setSpeaking(w, false);
+    w.ttsId = "";
   }
 
   function stopSpeech(w) {
-    if (window.speechSynthesis) window.speechSynthesis.cancel();
-    if (audio) { try { audio.pause(); } catch (e) { /* ignore */ } audio = null; }
+    const id = w.ttsId;
+    w.ttsId = "";
+    if (id && alive()) {
+      try { chrome.runtime.sendMessage({ type: "B8_TTS_STOP", id }, () => void chrome.runtime.lastError); }
+      catch (e) { /* context gone */ }
+    }
     setSpeaking(w, false);
   }
+
+  // a page that goes away takes its windows with it, so their voice stops too
+  window.addEventListener("pagehide", () => { for (const w of wins) if (w.ttsId) stopSpeech(w); });
 
   function setSpeaking(w, on) {
     w.speaking = on;
@@ -1403,7 +1410,7 @@
 
     setBusy(w, false);
     flash(w, t("trFallback"));
-    askAI(w, "ask", `Translate the text into ${langLabel(target)} (language code: ${target}). Keep the tone and the line breaks. Return only the translation.`);
+    askAI(w, "ask", `Translate the text into ${langLabel(target)} (language code: ${target}). Keep the tone and the line breaks. Return only the translation.`, target);
   }
 
   /* the one-tap bubble: no window, just the meaning */
@@ -1461,7 +1468,8 @@
     }
   }
 
-  function askAI(w, task, instruction) {
+  // trTarget is set when the AI stands in for a translation engine
+  function askAI(w, task, instruction, trTarget) {
     if (w.busy) return;
     const text = w.body.innerText.trim();
     if (!text) { flash(w, t("msgNoSelection")); return; }
@@ -1475,8 +1483,18 @@
         if (!res.ok) { flash(w, res.error === "NO_KEY" ? t("aiNotSet") : `${t("aiFailed")}: ${res.error}`); return; }
         w.body.textContent = res.text;
         w.body.classList.remove("rich");
+        if (trTarget) {
+          // a translation: the original stays, this joins the other languages
+          w.versions[trTarget] = w.body.innerHTML;
+          w.lang = trTarget;
+        } else {
+          // a new text: earlier translations describe the old one, so they go,
+          // and translating from here starts from this result
+          w.versions = { src: w.body.innerHTML };
+          w.lang = "src"; w.baseLang = "";
+        }
         w.dir = detectDir(res.text);
-        applyLook(w); updateCount(w);
+        applyLook(w); updateCount(w); markLangs(w);
         w.body.parentElement.scrollTop = 0;
         showAI(w, false); showTranslate(w, false);
         w.aiInput.value = "";
@@ -1660,15 +1678,9 @@
     chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       if (!msg || !msg.type) return;
 
+      if (msg.type === "B8_TTS_EVENT") { speechEvent(msg.id, msg.state, msg.error); return; }
+
       if (msg.type === "B8_SHOW") {
-        // Ctrl+B belongs to the editor while a window is being edited.
-        const editing = editingWin();
-        if (editing && !msg.translate) {
-          editing.body.focus();
-          document.execCommand("bold", false, null);
-          sendResponse({ ok: true });
-          return true;
-        }
         const picked = readSelection();
         const framed = document.activeElement && document.activeElement.tagName === "IFRAME";
         let w = null;
@@ -1694,8 +1706,12 @@
       if (msg.type === "B8_RESTORE" && IS_TOP && msg.wins) {
         ensureSettings(() => {
           for (const saved of msg.wins) {
+            // single-page sites report "complete" again without a new page,
+            // and the window from the last restore is still open
+            if (saved.pinId && wins.some((open) => open.pinId === saved.pinId)) continue;
             const w = openContent({ html: saved.html, text: saved.text }, saved.title, true);
             w.pinned = true;
+            w.pinId = saved.pinId || newPinId();
             w.el.querySelector('[data-act="pin"]').classList.add("active");
             if (saved.dir) { w.dir = saved.dir; applyLook(w); }
             if (saved.geom) { w.geom = saved.geom; clampWin(w); }

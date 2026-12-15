@@ -6,9 +6,9 @@ body:
   - type: markdown
     attributes:
       value: |
-        This is a personal project with no public roadmap — ideas are read and kept as a record, but there's no guarantee anything gets built unless it's also something the author wants for their own use. A pull request has a much better chance of landing.
+        This is a personal project with no public roadmap — ideas are read and kept as a record, but there's no guarantee anything gets built unless it's also something the author wants for their own use.
 
-        این یک پروژه‌ی شخصی است و نقشه‌ی راه عمومی ندارد — پیشنهادها خوانده و ثبت می‌شوند، اما تضمینی نیست ساخته شوند مگر اینکه نویسنده هم برای استفاده‌ی خودش همان را بخواهد. درخواست ادغام (Pull Request) شانس خیلی بیشتری برای پذیرفته‌شدن دارد.
+        این یک پروژه‌ی شخصی است و نقشه‌ی راه عمومی ندارد — پیشنهادها خوانده و ثبت می‌شوند، اما تضمینی نیست ساخته شوند مگر اینکه نویسنده هم برای استفاده‌ی خودش همان را بخواهد.
 
   - type: checkboxes
     id: checks
@@ -39,9 +39,8 @@ body:
   - type: dropdown
     id: offer
     attributes:
-      label: Would you build it? / خودتان می‌سازیدش؟
+      label: Would you help? / کمک می‌کنید؟
       options:
-        - I would send a pull request / درخواست ادغام می‌فرستم
         - I could help test it / می‌توانم در آزمودنش کمک کنم
         - No, just suggesting / نه، فقط پیشنهاد است
     validations:

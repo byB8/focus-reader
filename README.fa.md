@@ -8,9 +8,9 @@
 
 ساخته‌ی **B8hnam** · [by.b8hnam.com](https://by.b8hnam.com/) · [English](README.md)
 
-[![Stars](https://img.shields.io/github/stars/byB8/focus-reader?style=flat&color=FF3000&labelColor=411530)](https://github.com/byB8/focus-reader/stargazers)
-[![Latest release](https://img.shields.io/github/v/release/byB8/focus-reader?style=flat&color=FF3000&labelColor=411530)](https://github.com/byB8/focus-reader/releases/latest)
-[![Licence](https://img.shields.io/badge/licence-GPL--3.0--or--later-FF3000?style=flat&labelColor=411530)](LICENSE)
+[![Stars](https://img.shields.io/github/stars/byB8/focus-reader?style=flat&color=2174B0&labelColor=411530)](https://github.com/byB8/focus-reader/stargazers)
+[![Latest release](https://img.shields.io/github/v/release/byB8/focus-reader?style=flat&color=2174B0&labelColor=411530)](https://github.com/byB8/focus-reader/releases/latest)
+[![License](https://img.shields.io/badge/license-SUL--1.0-2174B0?style=flat&labelColor=411530)](LICENSE)
 
 ![Focus Reader settings](docs/media/settings.png)
 
@@ -29,8 +29,6 @@ Focus Reader یک ابزار شخصی است — برای استفاده‌ی خ
 - گزارش مشکل و درخواست ادغام خوانده می‌شوند، ولی هیچ زمان پاسخ‌گویی و هیچ تضمینی برای اقدام روی آن‌ها نیست.
 - نسخه‌ی تازه هروقت آماده شود منتشر می‌شود، بدون تقویم مشخص پشتش.
 - اگر تغییری در کروم افزونه را از کار بیندازد، هروقت وقتش برسد رفع می‌شود.
-
-اگر به چیزی قابل‌پیش‌بینی‌تر نیاز دارید — رفع تضمینی، نقشه‌ی راه، بررسی فعال مشارکت‌ها — کد دقیقاً برای همین زیر پروانه‌ی GPL منتشر شده تا بتوانید انشعاب بگیرید و به روش خودتان اجرایش کنید.
 
 ---
 
@@ -60,7 +58,7 @@ Focus Reader یک ابزار شخصی است — برای استفاده‌ی خ
 | راه | رفتار |
 | --- | --- |
 | دکمه کنار متن | بعد از انتخاب متن، دکمه‌ی کوچکی زیر آن ظاهر می‌شود. |
-| کلید میانبر | `Ctrl + B` خواننده را باز می‌کند و `Alt + T` آن را از همان اول ترجمه‌شده باز می‌کند. اگر افزونه‌ی دیگری کلیدی را گرفته باشد کروم بی‌صدا کنارش می‌گذارد، برای همین در تنظیمات کلیدی که کروم واقعاً تخصیص داده نشان داده می‌شود و از همان‌جا قابل تغییر است. وقتی پنجره‌ای در حالت ویرایش باشد، `Ctrl + B` دوباره معنی «پررنگ» می‌دهد. |
+| کلید میانبر | `Alt + R` خواننده را باز می‌کند و `Alt + T` آن را از همان اول ترجمه‌شده باز می‌کند (در مک `Control + R` و `Control + T`). اگر افزونه دیگری کلیدی را گرفته باشد کروم بی‌صدا کنارش می‌گذارد، برای همین در تنظیمات کلیدی که کروم واقعا تخصیص داده نشان داده می‌شود و از همان‌جا قابل تغییر است. |
 | منوی کلیک راست | گزینه‌ی «باز کردن در Focus Reader» به منوی انتخاب متن اضافه می‌شود. |
 
 ## داخل پنجره
@@ -140,13 +138,15 @@ TRADEMARK.md          چیزهایی که پروانه شاملشان نمی‌�
 
 ---
 
-## پروانه
+## لایسنس
 
-[پروانه‌ی عمومی همگانی گنو، نسخه‌ی ۳ یا بالاتر](LICENSE) — با یک شرط افزوده بر پایه‌ی بند ۷(e) همان پروانه: **نام «Focus Reader»، نام‌های byB8 و B8hnam، و لوگو و پرونده‌های آیکن مشمول پروانه نیستند.** اگر انشعاب می‌گیرید، کد را بردارید و نام و آیکن‌ها را عوض کنید. توضیح در [TRADEMARK.md](TRADEMARK.md).
+[Sustainable Use License 1.0](LICENSE). استفاده و تغییر Focus Reader برای کار شخصی یا داخل سازمان خودتان آزاد است و می‌توانید آن را رایگان و برای کار غیرتجاری به دیگران بدهید. فروش آن یا ارائه آن به شکل سرویس پولی مجاز نیست. نسخه‌های 1.8.0 تا 1.9.3 همان‌طور که منتشر شدند زیر لایسنس GPL-3.0-or-later می‌مانند.
 
-حق نشر © ۲۰۲۶ بهنام عظیمی (B8hnam).
+نام «Focus Reader»، نام‌های byB8 و B8hnam، و لوگو و فایل‌های آیکن مشمول لایسنس نیستند — توضیح در [TRADEMARK.md](TRADEMARK.md).
 
-قلم وزیرمتن از صابر رستی‌کردار، با پروانه‌ی SIL Open Font License 1.1 — در `src/fonts/VAZIRMATN-OFL.txt`. بدون تغییر همراه افزونه است و زیر پروانه‌ی خودش می‌ماند، نه GPL.
+Copyright © 2026 Behnam Azimi (byB8)
+
+فونت وزیرمتن از صابر راستی‌کردار، با لایسنس SIL Open Font License 1.1 — در `src/fonts/VAZIRMATN-OFL.txt`. بدون تغییر همراه افزونه است و زیر لایسنس خودش می‌ماند.
 
 ---
 

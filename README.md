@@ -6,9 +6,9 @@ A Chrome extension in plain JavaScript. No build step, no framework, no bundler,
 
 Built byB8 · [by.b8hnam.com](https://by.b8hnam.com/) · [فارسی](README.fa.md)
 
-[![Stars](https://img.shields.io/github/stars/byB8/focus-reader?style=flat&color=FF3000&labelColor=411530)](https://github.com/byB8/focus-reader/stargazers)
-[![Latest release](https://img.shields.io/github/v/release/byB8/focus-reader?style=flat&color=FF3000&labelColor=411530)](https://github.com/byB8/focus-reader/releases/latest)
-[![Licence](https://img.shields.io/badge/licence-GPL--3.0--or--later-FF3000?style=flat&labelColor=411530)](LICENSE)
+[![Stars](https://img.shields.io/github/stars/byB8/focus-reader?style=flat&color=2174B0&labelColor=411530)](https://github.com/byB8/focus-reader/stargazers)
+[![Latest release](https://img.shields.io/github/v/release/byB8/focus-reader?style=flat&color=2174B0&labelColor=411530)](https://github.com/byB8/focus-reader/releases/latest)
+[![License](https://img.shields.io/badge/license-SUL--1.0-2174B0?style=flat&labelColor=411530)](LICENSE)
 
 ![Focus Reader settings](docs/media/settings.png)
 
@@ -27,8 +27,6 @@ Practically, that means:
 - Issues and pull requests are read, but there's no promised response time and no guarantee anything gets acted on.
 - New releases show up when they show up. There's no calendar behind them.
 - If Chrome changes something and it breaks the extension, it gets fixed when it gets fixed.
-
-If you need something more predictable — guaranteed fixes, a roadmap, active review of contributions — the code is GPL-licensed specifically so you can fork it and run it your way.
 
 ---
 
@@ -58,7 +56,7 @@ Each one can be switched off independently from the settings popup:
 | Trigger | Behaviour |
 | --- | --- |
 | Button near selection | A small icon button appears under the selection. |
-| Keyboard shortcut | `Ctrl + B` opens the reader, `Alt + T` opens it already translated. Chrome silently drops a suggested key when another extension owns it, so the settings page shows the keys Chrome actually assigned — click **Set shortcut** to change either one. While a window is in edit mode, `Ctrl + B` goes back to meaning **bold**. |
+| Keyboard shortcut | `Alt + R` opens the reader, `Alt + T` opens it already translated (on macOS, `Control + R` and `Control + T`). Chrome silently drops a suggested key when another extension owns it, so the settings page shows the keys Chrome actually assigned — click **Set shortcut** to change either one. |
 | Right-click menu | Adds *Open in Focus Reader* to the selection menu. |
 
 ## Inside the panel
@@ -119,7 +117,7 @@ src/                  the extension itself — this folder is what Chrome loads
 docs/store-listing.md Chrome Web Store copy
 PRIVACY.md            privacy policy
 CHANGELOG.md          version history
-TRADEMARK.md          what the licence does not cover
+TRADEMARK.md          what the license does not cover
 ```
 
 There is no build step. Edit a file in `src/`, reload the extension on `chrome://extensions`, done.
@@ -134,13 +132,15 @@ Read [About this project](#about-this-project) first, then [CONTRIBUTING.md](CON
 
 ---
 
-## Licence
+## License
 
-[GNU General Public License v3.0 or later](LICENSE) — with one additional term under GPLv3 section 7(e): **the name "Focus Reader", the byB8 and B8hnam names, and the logo and icon files are not licensed.** If you fork this, keep the code, change the name and the icons. See [TRADEMARK.md](TRADEMARK.md).
+[Sustainable Use License 1.0](LICENSE). Use and modify Focus Reader for personal use or inside your own organization, and share it free of charge for non-commercial purposes. Selling it, or offering it as a paid service, is not permitted. Versions 1.8.0 to 1.9.3 remain under the GPL-3.0-or-later as released.
 
-Copyright © 2026 Behnam Azimi (B8hnam).
+The name "Focus Reader", the byB8 and B8hnam names, and the logo and icon files are not licensed — see [TRADEMARK.md](TRADEMARK.md).
 
-Vazirmatn by Saber Rastikerdar, SIL Open Font License 1.1 — see `src/fonts/VAZIRMATN-OFL.txt`. It is bundled unmodified and stays under its own licence, not the GPL.
+Copyright © 2026 Behnam Azimi (byB8)
+
+Vazirmatn by Saber Rastikerdar, SIL Open Font License 1.1 — see `src/fonts/VAZIRMATN-OFL.txt`. It is bundled unmodified and stays under its own license.
 
 ---
 
