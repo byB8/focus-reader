@@ -1,0 +1,31 @@
+Offline Persian voice — third-party notices
+
+The voice files are not part of the extension package. They are downloaded
+once, after the user agrees, from the Focus Reader release page, checked
+against the SHA-256 values in b8-voice-fa.json, and kept on the user's computer.
+
+1. Voice model: b8-voice-fa-mana.onnx
+   Mana Persian Piper (fa-IR, Piper medium), MIT — see MANA-PIPER-MIT.txt.
+   Source: https://huggingface.co/MahtaFetrat/Mana-Persian-Piper
+   Training data: Mana-TTS (https://huggingface.co/datasets/MahtaFetrat/Mana-TTS), CC0-1.0.
+   Base checkpoint: "amir" (https://huggingface.co/SadeghK/persian-text-to-speech);
+   the source of its original voice data is not declared by its authors.
+   Changes by byB8: weights of 256 values or more are stored in half precision
+   (float16) and turned back to full precision when the model loads. The
+   network itself is unchanged.
+
+2. Pronunciation model: b8-g2p-fa-encoder.onnx, b8-g2p-fa-decoder.onnx
+   Negara v7.1 Persian grapheme-to-phoneme model
+   (https://huggingface.co/Reza2kn/negara-g2p-clean-v7.1), Apache-2.0 — see
+   G2P-APACHE-2.0.txt. Taken from the Gooya experimental Persian TTS release,
+   whose notice reads: "Negara v7.1 teacher/frontend: Apache-2.0."
+   Changes by byB8: exported to ONNX as separate encoder and decoder graphs,
+   weights quantized to 8-bit integers, decoded greedily. The 35 pronunciation
+   exception rules in b8-voice-fa.json come from the same release (Apache-2.0).
+   The phoneme symbols are mapped to the voice model's symbol set by a table
+   in b8-voice-fa.json. eSpeak is not used or shipped.
+
+3. ONNX Runtime Web 1.31.1 (voice/ort/), MIT, Copyright (c) Microsoft
+   Corporation — see ort/LICENSE.txt and ort/ThirdPartyNotices.txt.
+   Bundled unmodified. It runs only in the extension's own background audio
+   page and only while Persian is being read with the offline voice.

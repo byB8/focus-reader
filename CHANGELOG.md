@@ -8,6 +8,20 @@ Focus Reader is complete. New versions ship when a feature earns its place or a 
 
 ## [Unreleased]
 
+## [2.1.0] — 2026-12-18
+
+### Added
+
+- **Offline Persian voice** — Read aloud can speak Persian on your own computer, with no internet and no system voice. Turn it on in settings; the voice (about 41 MB) downloads once, only after you agree, and every file is checked against a fixed SHA-256 before it is kept. It can be deleted from the same row.
+- The voice runs only in the extension's background audio page and only while Persian is being read. Nothing is added to web pages, and the page script does not grow. Each sentence is spoken in one breath, with commas read as natural pauses instead of separate pieces; the first words are prepared on their own so speech starts sooner; the next sentence is prepared while the current one plays, and the memory is released when reading stops. The voice uses a calm, steady style by default.
+- **Third-party notices** for the voice: ONNX Runtime Web 1.31.1 (MIT), Mana Persian Piper (MIT) and Negara v7.1 (Apache-2.0), in `src/voice/`.
+
+### Changed
+
+- Extension pages allow WebAssembly (`'wasm-unsafe-eval'`), which the offline voice needs. Remote code stays blocked.
+- The privacy policy describes the one-time voice download.
+- Messages that start or delete the voice download are accepted only from the extension's own pages, and the background audio page ignores messages from web-page scripts.
+
 ## [2.0.2] — 2026-12-15
 
 ### Fixed
@@ -128,7 +142,8 @@ First public release. Earlier versions were private builds used by the author an
 - The content script stays inert until first use — four passive listeners on page load and nothing else.
 - No servers, no analytics, no accounts. See `PRIVACY.md`.
 
-[Unreleased]: https://github.com/byB8/focus-reader/compare/v2.0.2...HEAD
+[Unreleased]: https://github.com/byB8/focus-reader/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/byB8/focus-reader/compare/v2.0.2...v2.1.0
 [2.0.2]: https://github.com/byB8/focus-reader/compare/v2.0.1...v2.0.2
 [2.0.1]: https://github.com/byB8/focus-reader/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/byB8/focus-reader/compare/v1.9.3...v2.0.0

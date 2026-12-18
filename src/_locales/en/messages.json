@@ -406,6 +406,64 @@
   "msgNoVoice": {
     "message": "Your system has no voice for this language."
   },
+  "msgNoVoiceFa": {
+    "message": "No Persian voice yet. Turn on the offline Persian voice in the settings."
+  },
+  "ttsFaLabel": {
+    "message": "Offline Persian voice"
+  },
+  "ttsFaHint": {
+    "message": "Reads Persian on this computer, without internet. Turning it on downloads the voice once ($SIZE$).",
+    "placeholders": {
+      "size": {
+        "content": "$1"
+      }
+    }
+  },
+  "ttsFaAsk": {
+    "message": "Download the Persian voice ($SIZE$) from the Focus Reader page on GitHub? It is saved on this computer and works without internet afterwards.",
+    "placeholders": {
+      "size": {
+        "content": "$1"
+      }
+    }
+  },
+  "ttsFaYes": {
+    "message": "Download"
+  },
+  "ttsFaNo": {
+    "message": "Cancel"
+  },
+  "ttsFaProgress": {
+    "message": "Downloading… $PERCENT$%",
+    "placeholders": {
+      "percent": {
+        "content": "$1"
+      }
+    }
+  },
+  "ttsFaReady": {
+    "message": "Ready on this computer ($SIZE$).",
+    "placeholders": {
+      "size": {
+        "content": "$1"
+      }
+    }
+  },
+  "ttsFaFailed": {
+    "message": "The download did not finish. Switch it off and on to try again."
+  },
+  "ttsFaDelete": {
+    "message": "Delete the voice"
+  },
+  "ttsFaUnit": {
+    "message": "$NUMBER$ MB",
+    "placeholders": {
+      "number": {
+        "content": "$1"
+      }
+    }
+  },
   "sidePanelHint": {
     "message": "Text you open in Focus Reader shows up here and stays while you browse."
   },
