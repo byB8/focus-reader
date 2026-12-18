@@ -65,6 +65,13 @@ jobs:
           # the font licence must travel with the font
           [ -f src/fonts/VAZIRMATN-OFL.txt ] || \
             { echo "::error::Missing src/fonts/VAZIRMATN-OFL.txt — the bundled font must ship with its licence"; fail=1; }
+          # the offline voice parts must travel with their licences and notices
+          for f in src/voice/NOTICE.txt src/voice/MANA-PIPER-MIT.txt src/voice/G2P-APACHE-2.0.txt \
+                   src/voice/ort/LICENSE.txt src/voice/ort/ThirdPartyNotices.txt; do
+            [ -f "$f" ] || { echo "::error::Missing $f — the offline voice must ship with its licences"; fail=1; }
+          done
+          # no source maps inside the package
+          if find src -name '*.map' | grep -q .; then echo "::error::Source map inside src/"; fail=1; fi
           exit $fail
 
       - name: Build the zip
