@@ -197,8 +197,10 @@ function b8Measure(name, value, loadMs) {
   console.debug("[Focus Reader] voice", name, value, "ms; engine load", loadMs, "ms");
 }
 
-chrome.runtime.onMessage.addListener((msg) => {
+chrome.runtime.onMessage.addListener((msg, sender) => {
   if (!msg || msg.target !== "offscreen") return;
+  // only the service worker drives this page; content scripts are ignored
+  if (sender.tab || sender.id !== chrome.runtime.id) return;
   if (msg.type === "B8_OFF_PLAY") { b8StopLocal(); b8Play(msg.id, msg.lang || "en", msg.chunks || []); }
   if (msg.type === "B8_OFF_LOCAL") b8PlayLocal(msg.id, msg.text || "");
   if (msg.type === "B8_OFF_STOP") { b8StopSession(); b8StopLocal(); }

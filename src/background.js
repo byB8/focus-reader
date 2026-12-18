@@ -128,6 +128,14 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return true;
   }
 
+  // The voice download and delete answer only the extension's own pages
+  // (the settings), never a content script running inside a web page.
+  const b8FromExtensionPage = !!sender.url && sender.url.startsWith(chrome.runtime.getURL(""));
+  if (msg.type.startsWith("B8_VOICE_FA_") && !b8FromExtensionPage) {
+    sendResponse({ ok: false, error: "FORBIDDEN" });
+    return true;
+  }
+
   if (msg.type === "B8_VOICE_FA_INFO") {
     Promise.all([b8VoiceFaPack(), b8VoiceFaState()])
       .then(([pack, status]) => sendResponse({ ok: true, bytes: pack.files.reduce((sum, file) => sum + file.bytes, 0), status }))
@@ -150,6 +158,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   }
 
   if (msg.type === "B8_OFF_EVENT") {
+    if (!String(sender.url || "").startsWith(chrome.runtime.getURL(B8_OFFSCREEN_PATH))) return;
     b8SpeechEvent(msg.id, msg.state, msg.error);
     return;
   }
