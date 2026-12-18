@@ -90,7 +90,7 @@ The content script is deliberately inert until you use it. On page load it attac
 
 ## Privacy
 
-No servers, no analytics, no tracking, no accounts. The only network requests are translation and the AI calls you explicitly configure and trigger. Full details in [PRIVACY.md](PRIVACY.md).
+No servers, no analytics, no tracking, no accounts. The only network requests are translation, the online voice, the one-time download of the offline Persian voice if you turn it on, and the AI calls you explicitly configure and trigger. Full details in [PRIVACY.md](PRIVACY.md).
 
 ## Language
 
