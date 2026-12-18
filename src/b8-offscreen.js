@@ -104,12 +104,15 @@ function b8LoadLocalEngine() {
       const pack = await (await fetch(chrome.runtime.getURL(B8_VOICE_DIR + "b8-voice-fa.json"))).json();
       const cache = await caches.open(pack.cache);
       const models = {};
-      for (const file of pack.files) {
-        const hit = await cache.match(pack.baseUrl + file.name);
-        if (!hit) throw new Error("VOICE_NOT_READY");
-        models[file.key] = new Uint8Array(await hit.arrayBuffer());
-      }
-      const ort = await import(chrome.runtime.getURL(B8_VOICE_DIR + "ort/ort.wasm.bundle.min.mjs"));
+      // read the voice files and load the runtime at the same time
+      const [ort] = await Promise.all([
+        import(chrome.runtime.getURL(B8_VOICE_DIR + "ort/ort.wasm.bundle.min.mjs")),
+        ...pack.files.map(async (file) => {
+          const hit = await cache.match(pack.baseUrl + file.name);
+          if (!hit) throw new Error("VOICE_NOT_READY");
+          models[file.key] = new Uint8Array(await hit.arrayBuffer());
+        })
+      ]);
       ort.env.wasm.wasmPaths = { wasm: chrome.runtime.getURL(B8_VOICE_DIR + "ort/ort-wasm-simd-threaded.wasm") };
       ort.env.wasm.numThreads = 1;
       const engine = await import(chrome.runtime.getURL(B8_VOICE_DIR + "b8-voice-engine.mjs"));
@@ -128,9 +131,10 @@ function b8StopLocal() {
   session.context.close().catch(() => {});
 }
 
-// The pause after a piece follows its ending mark.
+// The pause after a piece follows its ending mark; the voice already ends
+// each piece with a short silence of its own.
 function b8PauseAfter(piece) {
-  return /[.!?؟…]$/.test(piece) ? 0.45 : 0.22;
+  return /[.!?؟…]$/.test(piece) ? 0.35 : 0.1;
 }
 
 async function b8PlayLocal(id, text) {

@@ -42,8 +42,11 @@ const B8_PHONE_MAP = {
 };
 const B8_VOWELS = new Set("Aaeoiu");
 
-// Longest piece, in characters, sent to the pronunciation model at once.
+// Longest clause, in characters, sent to the pronunciation model at once.
 const B8_PIECE_MAX = 100;
+// Longest sentence spoken in one go, and the length of the first piece.
+const B8_SENTENCE_MAX = 220;
+const B8_FIRST_MAX = 40;
 
 /*
  * Voice styles, as noise / length / noiseW for the voice model.
@@ -54,7 +57,7 @@ export const B8_VOICE_STYLES = {
   calm: { noise: 0.5, length: 1.12, noiseW: 0.6 },
   steady: { noise: 0.33, length: 1.05, noiseW: 0.4 }
 };
-export const B8_VOICE_STYLE = "default";
+export const B8_VOICE_STYLE = "steady";
 
 function b8IntToPersian(n) {
   if (n < 0n) return "منفی " + b8IntToPersian(-n);
@@ -91,25 +94,50 @@ export function b8SurfaceWords(text) {
 }
 
 /*
- * Splits text into pieces that are each spoken in one go: sentences and
- * clauses, with long ones cut at a space. The ending mark of each piece
- * decides the pause after it.
+ * Splits text into the pieces that are played one after another. Each piece
+ * is a whole sentence, spoken in one go so its rhythm and breath stay
+ * natural; only a sentence longer than B8_SENTENCE_MAX is cut, at its last
+ * comma (or space) under the limit. The first piece is kept short so the
+ * first sound comes quickly. The ending mark of each piece decides the
+ * pause after it.
  */
 export function b8SplitPieces(text) {
-  const flat = String(text).replace(/\s+/g, " ").trim();
-  const raw = flat.match(/[^.!?؟،,;؛…:\n]+[.!?؟،,;؛…:]*/g) ?? [];
   const pieces = [];
-  for (let piece of raw) {
-    piece = piece.trim();
-    while (piece.length > B8_PIECE_MAX) {
-      let cut = piece.lastIndexOf(" ", B8_PIECE_MAX);
-      if (cut < B8_PIECE_MAX / 2) cut = B8_PIECE_MAX;
-      pieces.push(piece.slice(0, cut).trim() + "،");
-      piece = piece.slice(cut).trim();
+  for (const line of String(text).split(/\n+/)) {
+    const flat = line.replace(/\s+/g, " ").trim();
+    const sentences = flat.match(/(?:[^.!?؟…]|\.(?=\d))+[.!?؟…]*/g) ?? [];
+    for (let sentence of sentences) {
+      sentence = sentence.trim();
+      while (sentence.length > B8_SENTENCE_MAX) {
+        const cut = b8CutAt(sentence, B8_SENTENCE_MAX);
+        pieces.push(cut.head);
+        sentence = cut.tail;
+      }
+      if (b8SurfaceWords(sentence).length) pieces.push(sentence);
     }
-    if (b8SurfaceWords(piece).length) pieces.push(piece);
+    // a line that ends without a mark (a heading, a list item) still ends a sentence
+    const last = pieces.length - 1;
+    if (last >= 0 && !/[.!?؟…]$/.test(pieces[last]) && flat) pieces[last] += ".";
+  }
+  if (pieces.length && pieces[0].length > B8_FIRST_MAX) {
+    const first = pieces[0];
+    const mark = first.search(/[،,;؛:]/);
+    const cut = mark > 0 && mark < B8_FIRST_MAX * 1.5
+      ? { head: first.slice(0, mark + 1).trim(), tail: first.slice(mark + 1).trim() }
+      : b8CutAt(first, B8_FIRST_MAX);
+    if (b8SurfaceWords(cut.tail).length > 2) pieces.splice(0, 1, cut.head, cut.tail);
   }
   return pieces;
+}
+
+// Cuts text at its last clause mark up to limit, else at its last space.
+function b8CutAt(text, limit) {
+  const head = text.slice(0, limit + 1);
+  let cut = Math.max(...[..."،,;؛:"].map((m) => head.lastIndexOf(m)));
+  if (cut >= limit / 3) return { head: text.slice(0, cut + 1).trim(), tail: text.slice(cut + 1).trim() };
+  cut = text.lastIndexOf(" ", limit);
+  if (cut < limit / 3) cut = limit;
+  return { head: text.slice(0, cut).trim() + "،", tail: text.slice(cut).trim() };
 }
 
 function b8WordSymbols(phones) {
@@ -176,16 +204,39 @@ export class B8PersianVoice {
     return new TextDecoder().decode(out).trim().replaceAll("?", "Q");
   }
 
-  // One piece of text -> the symbol string the voice reads.
+  /*
+   * One piece of text -> the symbol string the voice reads. The pronunciation
+   * model works clause by clause (it is fast on short text); the clauses are
+   * then joined so the voice reads the whole piece in one breath.
+   */
   async b8Symbols(piece) {
-    const norm = b8Normalize(piece);
-    const words = b8SurfaceWords(norm);
-    if (!words.length) return "";
-    let phones = (await this.b8G2p(norm.trim())).split(/\s+/).filter(Boolean);
-    if (phones.length === words.length) phones = phones.map((p, i) => this.b8Overlay.get(`${words[i]}|${p}`) ?? p);
+    const norm = b8Normalize(piece).replace(/\s+/g, " ").trim();
+    const clauses = norm.match(/[^،,;؛:]+[،,;؛:]*/g) ?? [];
+    const parts = [];
+    for (let clause of clauses) {
+      clause = clause.trim();
+      while (clause.length > B8_PIECE_MAX) {
+        let cut = clause.lastIndexOf(" ", B8_PIECE_MAX);
+        if (cut < B8_PIECE_MAX / 2) cut = B8_PIECE_MAX;
+        parts.push(await this.b8ClauseSymbols(clause.slice(0, cut)));
+        clause = clause.slice(cut).trim();
+      }
+      parts.push(await this.b8ClauseSymbols(clause));
+    }
+    const text = parts.filter(Boolean).join(" ").replace(/,$/, "");
+    if (!text) return "";
     const end = piece.trim().slice(-1);
-    const mark = "؟?".includes(end) ? "?" : "،,;؛:".includes(end) ? "," : ".";
-    return phones.map(b8WordSymbols).join(" ") + mark;
+    return text + ("؟?".includes(end) ? "?" : "،,;؛:".includes(end) ? "," : ".");
+  }
+
+  // One clause -> its symbols, with a comma when the clause ends with one.
+  async b8ClauseSymbols(clause) {
+    const words = b8SurfaceWords(clause);
+    if (!words.length) return "";
+    let phones = (await this.b8G2p(clause.trim())).split(/\s+/).filter(Boolean);
+    if (phones.length === words.length) phones = phones.map((p, i) => this.b8Overlay.get(`${words[i]}|${p}`) ?? p);
+    const comma = "،,;؛:".includes(clause.trim().slice(-1)) ? "," : "";
+    return phones.map(b8WordSymbols).join(" ") + comma;
   }
 
   /*
