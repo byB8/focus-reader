@@ -2,11 +2,6 @@
  "id": "fa-mana-1",
  "cache": "b8-voice-fa-mana-1",
  "sampleRate": 22050,
- "scales": {
-  "noise": 0.667,
-  "length": 1.0,
-  "noiseW": 0.8
- },
  "files": [
   {
    "key": "g2pEncoder",

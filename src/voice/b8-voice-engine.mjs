@@ -45,6 +45,17 @@ const B8_VOWELS = new Set("Aaeoiu");
 // Longest piece, in characters, sent to the pronunciation model at once.
 const B8_PIECE_MAX = 100;
 
+/*
+ * Voice styles, as noise / length / noiseW for the voice model.
+ * B8_VOICE_STYLE picks the one in use; change only that line to switch.
+ */
+export const B8_VOICE_STYLES = {
+  default: { noise: 0.667, length: 1.0, noiseW: 0.8 },
+  calm: { noise: 0.5, length: 1.12, noiseW: 0.6 },
+  steady: { noise: 0.33, length: 1.05, noiseW: 0.4 }
+};
+export const B8_VOICE_STYLE = "default";
+
 function b8IntToPersian(n) {
   if (n < 0n) return "منفی " + b8IntToPersian(-n);
   const v = Number(n);
@@ -116,7 +127,7 @@ export class B8PersianVoice {
   /*
    * ort: the ONNX Runtime Web module. models: { g2pEncoder, g2pDecoder,
    * voice } as ArrayBuffer or Uint8Array. pack: the voice description
-   * (phoneme ids, exceptions, sample rate, default scales).
+   * (phoneme ids, exceptions, sample rate).
    */
   static async b8Create(ort, models, pack) {
     const voice = new B8PersianVoice();
@@ -188,7 +199,7 @@ export class B8PersianVoice {
     const list = [ids["^"], ids["_"]];
     for (const ch of symbols) if (ids[ch] !== undefined) list.push(ids[ch], ids["_"]);
     list.push(ids["$"]);
-    const s = { ...this.b8Pack.scales, ...(scales || {}) };
+    const s = { ...B8_VOICE_STYLES[B8_VOICE_STYLE], ...(scales || {}) };
     const { Tensor } = this.b8Ort;
     const result = await this.b8Voice.run({
       input: new Tensor("int64", BigInt64Array.from(list, BigInt), [1, list.length]),
