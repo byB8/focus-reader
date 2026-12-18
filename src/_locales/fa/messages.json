@@ -406,6 +406,64 @@
   "msgNoVoice": {
     "message": "سیستم شما برای این زبان صدایی ندارد."
   },
+  "msgNoVoiceFa": {
+    "message": "هنوز صدای فارسی ندارید. صدای فارسی آفلاین را در تنظیمات روشن کنید."
+  },
+  "ttsFaLabel": {
+    "message": "صدای فارسی آفلاین"
+  },
+  "ttsFaHint": {
+    "message": "فارسی را روی همین کامپیوتر و بدون اینترنت می‌خواند. با روشن کردن، صدا یک بار دانلود می‌شود ($SIZE$).",
+    "placeholders": {
+      "size": {
+        "content": "$1"
+      }
+    }
+  },
+  "ttsFaAsk": {
+    "message": "صدای فارسی ($SIZE$) از صفحه Focus Reader در GitHub دانلود شود؟ روی همین کامپیوتر ذخیره می‌شود و بعد از آن بدون اینترنت کار می‌کند.",
+    "placeholders": {
+      "size": {
+        "content": "$1"
+      }
+    }
+  },
+  "ttsFaYes": {
+    "message": "دانلود"
+  },
+  "ttsFaNo": {
+    "message": "انصراف"
+  },
+  "ttsFaProgress": {
+    "message": "در حال دانلود… $PERCENT$٪",
+    "placeholders": {
+      "percent": {
+        "content": "$1"
+      }
+    }
+  },
+  "ttsFaReady": {
+    "message": "آماده، روی همین کامپیوتر ($SIZE$).",
+    "placeholders": {
+      "size": {
+        "content": "$1"
+      }
+    }
+  },
+  "ttsFaFailed": {
+    "message": "دانلود کامل نشد. برای تلاش دوباره، خاموش و روشن کنید."
+  },
+  "ttsFaDelete": {
+    "message": "حذف صدا"
+  },
+  "ttsFaUnit": {
+    "message": "$NUMBER$ مگابایت",
+    "placeholders": {
+      "number": {
+        "content": "$1"
+      }
+    }
+  },
   "sidePanelHint": {
     "message": "متنی که در Focus Reader باز کنید اینجا می‌آید و حین گشت‌وگذار می‌ماند."
   },

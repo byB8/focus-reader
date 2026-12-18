@@ -128,6 +128,27 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return true;
   }
 
+  if (msg.type === "B8_VOICE_FA_INFO") {
+    Promise.all([b8VoiceFaPack(), b8VoiceFaState()])
+      .then(([pack, status]) => sendResponse({ ok: true, bytes: pack.files.reduce((sum, file) => sum + file.bytes, 0), status }))
+      .catch((err) => sendResponse({ ok: false, error: String(err.message || err) }));
+    return true;
+  }
+
+  if (msg.type === "B8_VOICE_FA_DOWNLOAD") {
+    b8VoiceFaDownload()
+      .then(() => sendResponse({ ok: true }))
+      .catch((err) => sendResponse({ ok: false, error: String(err.message || err) }));
+    return true;
+  }
+
+  if (msg.type === "B8_VOICE_FA_DELETE") {
+    b8VoiceFaDelete()
+      .then(() => sendResponse({ ok: true }))
+      .catch((err) => sendResponse({ ok: false, error: String(err.message || err) }));
+    return true;
+  }
+
   if (msg.type === "B8_OFF_EVENT") {
     b8SpeechEvent(msg.id, msg.state, msg.error);
     return;
@@ -227,7 +248,8 @@ async function translateChunk(text, source, target) {
  * document: pages cannot block it with their own media policy, and the
  * first sentence starts while the rest is still downloading.
  * The online voice uses Google's public endpoint (same caveat as the
- * translation above). It has no Persian voice.
+ * translation above). It has no Persian voice. Persian can use the
+ * offline voice below instead, once the user has downloaded it.
  */
 
 const B8_SPEECH_KEY = "b8Speech";
@@ -304,7 +326,7 @@ async function b8EnsureOffscreen() {
     await chrome.offscreen.createDocument({
       url: B8_OFFSCREEN_PATH,
       reasons: ["AUDIO_PLAYBACK"],
-      justification: "Plays the online voice for the text a reader window reads aloud."
+      justification: "Plays the online voice, or the offline Persian voice, for the text a reader window reads aloud."
     });
   } catch (err) {
     // a second request can arrive while the first document is being created
@@ -337,6 +359,15 @@ async function b8Speak(owner, text, lang, allowWeb) {
     if (previous.id !== owner.id) b8TellOwner(previous, "stopped");
   }
 
+  const code = String(lang || "en").toLowerCase().split("-")[0];
+  if (code === "fa" && await b8VoiceFaReady()) {
+    await b8EnsureOffscreen();
+    b8SetSpeechOwner({ ...owner, engine: "local" });
+    chrome.runtime.sendMessage({ type: "B8_OFF_LOCAL", target: "offscreen", id: owner.id, text },
+      () => void chrome.runtime.lastError);
+    return "local";
+  }
+
   const voice = await b8PickVoice(lang, allowWeb);
   if (voice) {
     const chunks = b8SpeechChunks(text, voice.remote ? 180 : 400);
@@ -362,7 +393,7 @@ async function b8Speak(owner, text, lang, allowWeb) {
     return "system";
   }
 
-  const code = String(lang || "en").toLowerCase().split("-")[0];
+  if (code === "fa") throw new Error("NO_VOICE_FA");
   if (!allowWeb || B8_WEB_VOICE_SKIP.includes(code)) throw new Error("NO_VOICE");
 
   await b8EnsureOffscreen();
@@ -373,6 +404,121 @@ async function b8Speak(owner, text, lang, allowWeb) {
   }, () => void chrome.runtime.lastError);
   return "web";
 }
+
+/* ---------- offline Persian voice ----------
+ * The engine ships inside the extension, but the voice itself (about
+ * 41 MB) is downloaded only when the user switches it on and agrees in
+ * the settings. Only model weights are downloaded, never code. Each file
+ * comes from a fixed address, must match its recorded size and SHA-256,
+ * and is kept in the extension's own Cache Storage, so it works offline
+ * afterwards and can be deleted from the settings.
+ */
+
+const B8_VOICE_FA_PACK = "voice/b8-voice-fa.json";
+const B8_VOICE_FA_KEY = "b8VoiceFa";
+const B8_VOICE_FA_SWITCH = "ttsFaLocal";
+// progress lives in session storage, which web pages' scripts never hear about
+const B8_VOICE_FA_PROGRESS = "b8VoiceFaProgress";
+
+let b8VoiceFaJob = null;
+
+async function b8VoiceFaPack() {
+  const response = await fetch(chrome.runtime.getURL(B8_VOICE_FA_PACK));
+  return response.json();
+}
+
+async function b8VoiceFaState() {
+  const data = await chrome.storage.local.get({ [B8_VOICE_FA_KEY]: { state: "none" } });
+  return data[B8_VOICE_FA_KEY];
+}
+
+function b8VoiceFaSetState(state) {
+  return chrome.storage.local.set({ [B8_VOICE_FA_KEY]: state });
+}
+
+async function b8VoiceFaReady() {
+  const data = await chrome.storage.local.get({ [B8_VOICE_FA_SWITCH]: false });
+  if (!data[B8_VOICE_FA_SWITCH]) return false;
+  const status = await b8VoiceFaState();
+  return status.state === "ready";
+}
+
+function b8Hex(buffer) {
+  return [...new Uint8Array(buffer)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function b8VoiceFaFetch(pack, file, cache, onBytes) {
+  const url = pack.baseUrl + file.name;
+  const response = await fetch(url, { cache: "no-store", credentials: "omit" });
+  if (!response.ok || !response.body) throw new Error(`HTTP ${response.status}`);
+  const data = new Uint8Array(file.bytes);
+  const reader = response.body.getReader();
+  let at = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    if (at + value.length > file.bytes) { reader.cancel(); throw new Error("SIZE_MISMATCH"); }
+    data.set(value, at);
+    at += value.length;
+    onBytes(value.length);
+  }
+  if (at !== file.bytes) throw new Error("SIZE_MISMATCH");
+  if (b8Hex(await crypto.subtle.digest("SHA-256", data)) !== file.sha256) throw new Error("HASH_MISMATCH");
+  await cache.put(url, new Response(data, { headers: { "content-type": "application/octet-stream" } }));
+}
+
+function b8VoiceFaDownload() {
+  if (b8VoiceFaJob) return b8VoiceFaJob;
+  b8VoiceFaJob = (async () => {
+    const pack = await b8VoiceFaPack();
+    const total = pack.files.reduce((sum, file) => sum + file.bytes, 0);
+    let received = 0;
+    let lastWrite = 0;
+    // writing the progress also keeps the service worker awake during the download
+    const progress = (force) => {
+      const now = Date.now();
+      if (!force && now - lastWrite < 700) return;
+      lastWrite = now;
+      chrome.storage.session.set({ [B8_VOICE_FA_PROGRESS]: { id: pack.id, received, total } });
+    };
+    try {
+      await b8VoiceFaSetState({ state: "downloading", id: pack.id, total });
+      progress(true);
+      const cache = await caches.open(pack.cache);
+      for (const file of pack.files) {
+        if (await cache.match(pack.baseUrl + file.name)) { received += file.bytes; progress(true); continue; }
+        await b8VoiceFaFetch(pack, file, cache, (n) => { received += n; progress(false); });
+      }
+      for (const name of await caches.keys()) {
+        if (name.startsWith("b8-voice-fa-") && name !== pack.cache) await caches.delete(name);
+      }
+      await b8VoiceFaSetState({ state: "ready", id: pack.id, total });
+    } catch (err) {
+      await b8VoiceFaSetState({ state: "error", id: pack.id, total, error: String(err.message || err) });
+      throw err;
+    } finally {
+      chrome.storage.session.remove(B8_VOICE_FA_PROGRESS);
+      b8VoiceFaJob = null;
+    }
+  })();
+  return b8VoiceFaJob;
+}
+
+async function b8VoiceFaDelete() {
+  if (b8VoiceFaJob) throw new Error("BUSY");
+  const owner = await b8SpeechOwner();
+  if (owner && owner.engine === "local") await b8StopSpeech(owner.id);
+  for (const name of await caches.keys()) if (name.startsWith("b8-voice-fa-")) await caches.delete(name);
+  await b8VoiceFaSetState({ state: "none" });
+}
+
+// A download cut off by a browser restart cannot resume in a new worker;
+// the files already checked are kept, and the next download skips them.
+b8VoiceFaState().then((status) => {
+  if (status.state === "downloading" && !b8VoiceFaJob) {
+    b8VoiceFaSetState({ ...status, state: "error", error: "INTERRUPTED" });
+  }
+});
 
 /* ---------- AI ---------- */
 

@@ -8,6 +8,17 @@ Focus Reader is complete. New versions ship when a feature earns its place or a 
 
 ## [Unreleased]
 
+### Added
+
+- **Offline Persian voice** — Read aloud can speak Persian on your own computer, with no internet and no system voice. Turn it on in settings; the voice (about 41 MB) downloads once, only after you agree, and every file is checked against a fixed SHA-256 before it is kept. It can be deleted from the same row.
+- The voice runs only in the extension's background audio page and only while Persian is being read. Nothing is added to web pages, and the page script does not grow. Text is spoken sentence by sentence, the next sentence is prepared while the current one plays, and the memory is released when reading stops.
+- **Third-party notices** for the voice: ONNX Runtime Web 1.31.1 (MIT), Mana Persian Piper (MIT) and Negara v7.1 (Apache-2.0), in `src/voice/`.
+
+### Changed
+
+- Extension pages allow WebAssembly (`'wasm-unsafe-eval'`), which the offline voice needs. Remote code stays blocked.
+- The privacy policy describes the one-time voice download.
+
 ## [2.0.2] — 2026-12-15
 
 ### Fixed

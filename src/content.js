@@ -1225,7 +1225,7 @@
   function speechFailed(w, error) {
     setSpeaking(w, false);
     w.ttsId = "";
-    flash(w, t(error === "NO_VOICE" ? "msgNoVoice" : "msgVoiceFailed"));
+    flash(w, t(error === "NO_VOICE" ? "msgNoVoice" : error === "NO_VOICE_FA" ? "msgNoVoiceFa" : "msgVoiceFailed"));
   }
 
   function toggleSpeech(w) {
@@ -1242,7 +1242,7 @@
         if (w.ttsId !== id) return;
         if (chrome.runtime.lastError || !res) { speechFailed(w, "VOICE_FAILED"); return; }
         if (!res.ok) { speechFailed(w, res.error); return; }
-        if (res.engine === "web") flash(w, t("aiWorking"));
+        if (res.engine === "web" || res.engine === "local") flash(w, t("aiWorking"));
       });
     } catch (e) { speechFailed(w, "VOICE_FAILED"); }
   }

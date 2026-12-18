@@ -140,6 +140,96 @@ chrome.storage.local.get(SWITCHES, (values) => {
   }
 });
 
+/* ---------- offline Persian voice ----------
+   Switching it on asks before anything is downloaded; the download itself
+   runs in the background, so closing this page does not stop it. */
+
+const B8_VOICE_SWITCH = "ttsFaLocal";
+const b8VoiceBox = document.getElementById(B8_VOICE_SWITCH);
+const b8VoiceHint = document.getElementById("ttsFaHint");
+const b8VoiceAsk = document.getElementById("ttsFaAsk");
+const b8VoiceDelete = document.getElementById("ttsFaDelete");
+let b8VoiceBytes = 0;
+let b8VoiceStatus = { state: "none" };
+let b8VoiceProgress = null;
+
+function b8VoiceSize() {
+  const number = new Intl.NumberFormat(UI_LANG, { maximumFractionDigits: 0 }).format(b8VoiceBytes / 1e6);
+  return chrome.i18n.getMessage("ttsFaUnit", [number]);
+}
+
+function b8VoicePaint() {
+  const asking = !b8VoiceAsk.hidden;
+  let hint;
+  if (asking) hint = chrome.i18n.getMessage("ttsFaAsk", [b8VoiceSize()]);
+  else if (b8VoiceStatus.state === "downloading") {
+    const share = b8VoiceProgress && b8VoiceProgress.total ? b8VoiceProgress.received / b8VoiceProgress.total : 0;
+    hint = chrome.i18n.getMessage("ttsFaProgress", [new Intl.NumberFormat(UI_LANG).format(Math.floor(share * 100))]);
+  } else if (b8VoiceStatus.state === "ready") hint = chrome.i18n.getMessage("ttsFaReady", [b8VoiceSize()]);
+  else if (b8VoiceStatus.state === "error") hint = chrome.i18n.getMessage("ttsFaFailed");
+  else hint = chrome.i18n.getMessage("ttsFaHint", [b8VoiceSize()]);
+  b8VoiceHint.textContent = hint;
+  b8VoiceDelete.hidden = asking || !["ready", "error"].includes(b8VoiceStatus.state);
+}
+
+function b8VoiceDownload() {
+  chrome.runtime.sendMessage({ type: "B8_VOICE_FA_DOWNLOAD" }, () => void chrome.runtime.lastError);
+}
+
+chrome.runtime.sendMessage({ type: "B8_VOICE_FA_INFO" }, (res) => {
+  if (chrome.runtime.lastError || !res || !res.ok) return;
+  b8VoiceBytes = res.bytes;
+  b8VoiceStatus = res.status;
+  chrome.storage.session.get("b8VoiceFaProgress", (data) => {
+    b8VoiceProgress = data.b8VoiceFaProgress || null;
+    b8VoicePaint();
+  });
+});
+
+chrome.storage.local.get({ [B8_VOICE_SWITCH]: false }, (values) => {
+  b8VoiceBox.checked = !!values[B8_VOICE_SWITCH];
+});
+
+b8VoiceBox.addEventListener("change", () => {
+  if (!b8VoiceBox.checked) {
+    b8VoiceAsk.hidden = true;
+    chrome.storage.local.set({ [B8_VOICE_SWITCH]: false });
+    b8VoicePaint();
+    return;
+  }
+  if (b8VoiceStatus.state === "ready") { chrome.storage.local.set({ [B8_VOICE_SWITCH]: true }); return; }
+  if (b8VoiceStatus.state === "downloading") { chrome.storage.local.set({ [B8_VOICE_SWITCH]: true }); return; }
+  b8VoiceAsk.hidden = false;
+  b8VoicePaint();
+});
+
+document.getElementById("ttsFaYes").addEventListener("click", () => {
+  b8VoiceAsk.hidden = true;
+  chrome.storage.local.set({ [B8_VOICE_SWITCH]: true });
+  b8VoiceDownload();
+  b8VoicePaint();
+});
+
+document.getElementById("ttsFaNo").addEventListener("click", () => {
+  b8VoiceAsk.hidden = true;
+  b8VoiceBox.checked = false;
+  b8VoicePaint();
+});
+
+b8VoiceDelete.addEventListener("click", () => {
+  chrome.storage.local.set({ [B8_VOICE_SWITCH]: false });
+  b8VoiceBox.checked = false;
+  chrome.runtime.sendMessage({ type: "B8_VOICE_FA_DELETE" }, () => void chrome.runtime.lastError);
+});
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === "local" && changes.b8VoiceFa) b8VoiceStatus = changes.b8VoiceFa.newValue || { state: "none" };
+  else if (area === "session" && changes.b8VoiceFaProgress) b8VoiceProgress = changes.b8VoiceFaProgress.newValue || null;
+  else if (area === "local" && changes[B8_VOICE_SWITCH]) b8VoiceBox.checked = !!changes[B8_VOICE_SWITCH].newValue;
+  else return;
+  b8VoicePaint();
+});
+
 /* ---------- default translation language ---------- */
 
 const target = document.getElementById("trTarget");

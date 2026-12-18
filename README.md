@@ -110,6 +110,7 @@ src/                  the extension itself — this folder is what Chrome loads
   sidepanel.*         Chrome side-panel view
   _locales/           en, fa
   fonts/              Vazirmatn (OFL 1.1)
+  voice/              offline Persian voice: engine, voice settings, ONNX Runtime Web, licenses
   icons/              16 / 32 / 48 / 128
 docs/store-listing.md Chrome Web Store copy
 PRIVACY.md            privacy policy
@@ -128,6 +129,14 @@ The name "Focus Reader", the byB8 and B8hnam names, and the logo and icon files 
 Copyright © 2026 Behnam Azimi (byB8)
 
 Vazirmatn by Saber Rastikerdar, SIL Open Font License 1.1 — see `src/fonts/VAZIRMATN-OFL.txt`. It is bundled unmodified and stays under its own license.
+
+The offline Persian voice uses third-party parts, each under its own license — see `src/voice/NOTICE.txt`:
+
+- **ONNX Runtime Web 1.31.1** by Microsoft, MIT — `src/voice/ort/LICENSE.txt` and `src/voice/ort/ThirdPartyNotices.txt`. Bundled unmodified.
+- **Mana Persian Piper** voice model, MIT — `src/voice/MANA-PIPER-MIT.txt`. Converted to half-precision weight storage. Trained on Mana-TTS (CC0-1.0) from a base checkpoint whose voice data source is not declared.
+- **Negara v7.1** pronunciation model and its exception rules, Apache-2.0 — `src/voice/G2P-APACHE-2.0.txt`. Exported to ONNX and quantized to 8-bit.
+
+The two models are not in the package. They are downloaded once, only after you agree, from this repository's release page, and checked against the SHA-256 values in `src/voice/b8-voice-fa.json`.
 
 ---
 

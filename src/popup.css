@@ -124,6 +124,13 @@ button.wide:active, button.ghost:active { transform: scale(.98); }
 button.ghost { margin-top: 7px; background: none; color: var(--muted); font-size: 11.5px; }
 button.ghost:hover { color: var(--accent-text); border-color: var(--accent); }
 
+/* offline Persian voice: the ask and the delete button sit under the row */
+.rows li.b8-voice-row { flex-wrap: wrap; }
+.b8-voice-ask { display: flex; gap: 6px; width: 100%; }
+.b8-voice-ask[hidden], .b8-voice-delete[hidden] { display: none; }
+.b8-voice-ask button.ghost { margin-top: 0; }
+.b8-voice-delete { flex-basis: 100%; }
+
 .note { margin-top: 8px; font-size: 10.5px; color: var(--muted); line-height: 1.7; }
 #note { text-align: center; }
 .note.ok { color: var(--accent-text); }
