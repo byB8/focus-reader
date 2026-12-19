@@ -1802,9 +1802,11 @@
   }
 
   function maybeShowMini() {
+    // Chrome reports a text box's selection as the page selection too, but
+    // with no place on screen, so the box is looked at first
+    const inField = fieldPick();
     const sel = window.getSelection();
-    const text = sel ? sel.toString() : "";
-    const inField = text.trim() ? null : fieldPick();
+    const text = inField ? "" : (sel ? sel.toString() : "");
     if (!text.trim() && !inField) { hideMini(); return; }
     ensureSettings(() => {
       if (inField) {

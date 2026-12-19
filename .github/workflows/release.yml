@@ -59,6 +59,7 @@ jobs:
           # required files
           for f in src/manifest.json src/background.js src/content.js \
                    src/b8-direction.js src/b8-dir-auto.js \
+                   src/b8-typing.js src/b8-type-auto.js \
                    src/icons/icon16.png src/icons/icon32.png \
                    src/icons/icon48.png src/icons/icon128.png; do
             [ -f "$f" ] || { echo "::error::Missing file: $f"; fail=1; }

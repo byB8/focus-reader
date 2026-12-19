@@ -297,11 +297,15 @@
       a: el.style.getPropertyValue("text-align"),
       p: el.style.getPropertyPriority("text-align"),
       s: el.hasAttribute("style"),
+      r: el.getAttribute("style"),
       m: how
     };
-    el.setAttribute(B8_MARK, JSON.stringify(saved));
     el.setAttribute("dir", dir);
     el.style.setProperty("text-align", "start");
+    // what the style read right after the change: if it still reads so on
+    // restore, the original attribute goes back character for character
+    saved.n = el.getAttribute("style");
+    el.setAttribute(B8_MARK, JSON.stringify(saved));
     b8Touched.add(el);
   }
 
@@ -312,6 +316,10 @@
     b8Touched.delete(el);
     if (!saved) return;
     if (saved.d === null) el.removeAttribute("dir"); else el.setAttribute("dir", saved.d);
+    if (el.getAttribute("style") === saved.n) {
+      if (saved.r === null) el.removeAttribute("style"); else el.setAttribute("style", saved.r);
+      return;
+    }
     if (saved.a) el.style.setProperty("text-align", saved.a, saved.p || "");
     else el.style.removeProperty("text-align");
     if (!saved.s && !el.getAttribute("style")) el.removeAttribute("style");
