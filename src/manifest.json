@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "__MSG_extName__",
   "short_name": "__MSG_extShortName__",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "__MSG_extDesc__",
   "default_locale": "en",
   "author": "byB8",
@@ -21,7 +21,7 @@
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
-      "js": ["palette.js", "content.js"],
+      "js": ["palette.js", "b8-direction.js", "content.js"],
       "run_at": "document_idle",
       "all_frames": true
     }
@@ -57,6 +57,10 @@
     "translate-selection": {
       "suggested_key": { "default": "Alt+T", "mac": "MacCtrl+T" },
       "description": "__MSG_cmdTranslate__"
+    },
+    "fix-direction": {
+      "suggested_key": { "default": "Alt+P", "mac": "MacCtrl+P" },
+      "description": "__MSG_cmdDirection__"
     }
   },
 

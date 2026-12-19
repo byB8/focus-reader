@@ -8,6 +8,21 @@ Focus Reader is complete. New versions ship when a feature earns its place or a 
 
 ## [Unreleased]
 
+## [2.2.0] — 2026-12-19
+
+### Added
+
+- **Right-align the page's own text** — a third button next to translate sets the selected Persian text of the page right to left, so dots, brackets and English words fall in place. Pressing it again on the same text puts the page back exactly as it was. Lists follow their items so the bullets move too; centred and justified text keep their alignment; fields, code, editors and pages that are already right to left are left alone. Persian is detected by counting words, not letters, so sentences that start or end with long English words are recognised.
+- **Shortcut** `Alt + P` (macOS `Control + P`): right-aligns the selection, or the whole page when nothing is selected, and puts it back on the second press. It is shown on the settings page with the other keys.
+- **Page text direction settings** — mode *Off*, *On click* (default), *Automatic* or *Chosen sites*; a switch for the button in the bubble; a separate switch for the Vazirmatn font on the fixed text, limited to Persian letters so English words keep the site's font; and a smart suggestion that, after three uses on one site, asks once whether to make it automatic.
+- **Per-site choice** in the popup (*Default*, *Automatic*, *Never*) that takes effect on the open page at once, and a list of automatic sites with add and remove on the settings page. Sites are stored locally as names only.
+
+### Changed
+
+- In the default click mode pages get nothing new: `b8-direction.js` only defines functions until the button or the key is used. The automatic mode is registered with Chrome only for the sites it covers, watches new content in batches, and stops when the page is put back or the site is set to never.
+- On the settings page the right column now reads: page text direction, ways to open the window, AI connection.
+- The privacy policy describes how page text is read for right-aligning and what is stored for it. No new permission is added.
+
 ## [2.1.0] — 2026-12-18
 
 ### Added
