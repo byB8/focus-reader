@@ -50,7 +50,7 @@ function layoutOptions() {
   const colA = document.getElementById("colA");
   const colB = document.getElementById("colB");
   colA.append(document.getElementById("secLook"), document.getElementById("secPanel"));
-  colB.append(document.getElementById("secDir"), document.getElementById("secHow"), document.getElementById("secAI"));
+  colB.append(document.getElementById("secDir"), document.getElementById("secType"), document.getElementById("secHow"), document.getElementById("secAI"));
   // the site list belongs to the options tab; "this site" to the popup
   document.getElementById("b8DirSitesRow").hidden = false;
 }
@@ -87,6 +87,7 @@ chrome.commands.getAll((commands) => {
     return `${chrome.i18n.getMessage(textKey)}: ${found && found.shortcut ? found.shortcut : "—"}`;
   };
   keyHint.textContent = `${label("show-selection", "shortcutNow")} · ${label("translate-selection", "trShortcut")} · ${label("fix-direction", "dirShortcut")}`;
+  document.getElementById("b8TypeKeys").textContent = `${label("fix-layout", "kbShortcut")} · ${label("type-direction", "typeDirShortcut")}`;
 });
 
 document.getElementById("shortcut").addEventListener("click", () => {
@@ -489,4 +490,33 @@ chrome.storage.onChanged.addListener((changes, area) => {
   if (changes.b8DirNever) b8DirLists.b8DirNever = b8DirClean(changes.b8DirNever.newValue);
   b8DirPaintChips();
   b8DirPaintSite();
+});
+
+/* ---------- writing Persian ----------
+   Two switches, both off by default, and an automatic option under the
+   writing direction switch. The background page registers the automatic
+   option only while both of its switches are on. */
+
+const B8_TYPE_SYNC = { b8KbFix: false, b8TypeDir: false, b8TypeDirAuto: false };
+
+chrome.storage.sync.get(B8_TYPE_SYNC, (values) => {
+  const dir = document.getElementById("b8TypeDir");
+  const auto = document.getElementById("b8TypeDirAuto");
+  const paintSub = () => {
+    auto.disabled = !dir.checked;
+    auto.closest("li").classList.toggle("b8-off", !dir.checked);
+  };
+  for (const key of Object.keys(B8_TYPE_SYNC)) {
+    const box = document.getElementById(key);
+    box.checked = !!values[key];
+    box.addEventListener("change", () => {
+      chrome.storage.sync.set({ [key]: box.checked });
+      if (key === "b8TypeDir") paintSub();
+    });
+  }
+  paintSub();
+});
+
+document.getElementById("b8TypeShortcut").addEventListener("click", () => {
+  chrome.tabs.create({ url: "chrome://extensions/shortcuts" });
 });

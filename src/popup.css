@@ -152,6 +152,10 @@ button.ghost:hover { color: var(--accent-text); border-color: var(--accent); }
 .b8-dir-add { display: flex; gap: 6px; align-items: center; margin-top: 7px; }
 .b8-dir-add button.ghost { width: auto; margin-top: 0; padding: 9px 14px; }
 
+/* writing Persian: the automatic option sits under its switch */
+.b8-type-sub { padding-inline-start: 14px; }
+.b8-type-sub.b8-off { opacity: .5; }
+
 .note { margin-top: 8px; font-size: 10.5px; color: var(--muted); line-height: 1.7; }
 #note { text-align: center; }
 .note.ok { color: var(--accent-text); }

@@ -67,6 +67,7 @@ chrome.runtime.onStartup.addListener(refreshMenu);
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === "sync" && changes.trgMenu) refreshMenu();
   if ((area === "sync" && changes.b8DirMode) || (area === "local" && (changes.b8DirSites || changes.b8DirNever))) b8DirSync();
+  if (area === "sync" && (changes.b8TypeDir || changes.b8TypeDirAuto)) b8TypeSync();
 });
 
 /* ---------- page text direction ----------
@@ -114,6 +115,36 @@ function b8DirSync() {
 chrome.runtime.onInstalled.addListener(b8DirSync);
 chrome.runtime.onStartup.addListener(b8DirSync);
 
+/* ---------- writing Persian ----------
+   Both helpers are off until switched on. The keyboard fix and the writing
+   direction key only answer their shortcut; the automatic writing direction
+   is a content script registered only while its two switches are on. */
+
+const B8_TYPE_SCRIPT = "b8-type-auto";
+const B8_TYPE_SYNC = { b8KbFix: false, b8TypeDir: false, b8TypeDirAuto: false };
+let b8TypeChain = Promise.resolve();
+
+function b8TypeSync() {
+  b8TypeChain = b8TypeChain.then(async () => {
+    const { b8TypeDir, b8TypeDirAuto } = await chrome.storage.sync.get(B8_TYPE_SYNC);
+    const existing = await chrome.scripting.getRegisteredContentScripts({ ids: [B8_TYPE_SCRIPT] });
+    if (existing.length) await chrome.scripting.unregisterContentScripts({ ids: [B8_TYPE_SCRIPT] });
+    if (!(b8TypeDir && b8TypeDirAuto)) return;
+    await chrome.scripting.registerContentScripts([{
+      id: B8_TYPE_SCRIPT,
+      js: ["b8-typing.js", "b8-type-auto.js"],
+      matches: ["<all_urls>"],
+      allFrames: true,
+      runAt: "document_idle",
+      persistAcrossSessions: true
+    }]);
+  }).catch((err) => console.warn("Focus Reader: writing direction setup failed", err));
+  return b8TypeChain;
+}
+
+chrome.runtime.onInstalled.addListener(b8TypeSync);
+chrome.runtime.onStartup.addListener(b8TypeSync);
+
 // a tab id below 0 means no real tab (devtools, the PDF viewer, some browser pages)
 const b8IsTab = (tab) => !!tab && typeof tab.id === "number" && tab.id >= 0;
 
@@ -138,6 +169,11 @@ chrome.commands.onCommand.addListener(async (command) => {
   if (command === "fix-direction") {
     const { b8DirMode } = await chrome.storage.sync.get({ b8DirMode: "click" });
     if (b8DirMode !== "off") deliver(tab.id, { type: "B8_DIR" });
+  }
+  if (command === "fix-layout" || command === "type-direction") {
+    const values = await chrome.storage.sync.get(B8_TYPE_SYNC);
+    if (command === "fix-layout" && values.b8KbFix) deliver(tab.id, { type: "B8_KB" });
+    if (command === "type-direction" && values.b8TypeDir) deliver(tab.id, { type: "B8_TYPEDIR" });
   }
 });
 
@@ -656,7 +692,7 @@ function deliver(tabId, message, frameId) {
   chrome.tabs.sendMessage(tabId, message, options, () => {
     if (!chrome.runtime.lastError) return;
     const target = typeof frameId === "number" ? { tabId, frameIds: [frameId] } : { tabId, allFrames: true };
-    chrome.scripting.executeScript({ target, files: ["palette.js", "b8-direction.js", "content.js"] }, () => {
+    chrome.scripting.executeScript({ target, files: ["palette.js", "b8-direction.js", "b8-typing.js", "content.js"] }, () => {
       if (chrome.runtime.lastError) return;
       chrome.tabs.sendMessage(tabId, message, options, () => void chrome.runtime.lastError);
     });

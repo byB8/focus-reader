@@ -37,7 +37,9 @@
   // page text direction: the mode and switches sync, the site lists stay local
   const DIR_SYNC = { b8DirMode: "click", b8DirButton: true, b8DirFont: true, b8DirSuggest: true };
   const DIR_LOCAL = { b8DirSites: [], b8DirNever: [] };
-  const S = { ...TRIGGERS, ...LOOK, ...DIR_SYNC, ...DIR_LOCAL };
+  // writing Persian: both helpers are off until switched on
+  const TYPE_SYNC = { b8KbFix: false, b8TypeDir: false, b8TypeDirAuto: false };
+  const S = { ...TRIGGERS, ...LOOK, ...DIR_SYNC, ...DIR_LOCAL, ...TYPE_SYNC };
 
   let settingsState = 0;
   const settingsQueue = [];
@@ -64,14 +66,15 @@
       try {
         chrome.storage.onChanged.addListener((changes, area) => {
           for (const key in changes) if (key in S) S[key] = changes[key].newValue;
-          if (area === "sync" && !S.trgButton) hideMini();
+          if (area === "sync" && !S.trgButton && !S.b8KbFix) hideMini();
+          if (area === "sync" && changes.b8TypeDir && !S.b8TypeDir && window.__b8Type) window.__b8Type.restoreAll();
           if (area === "local") { repaint(); wins.forEach(applyLook); syncScrim(); }
         });
       } catch (e) { /* gone */ }
       while (settingsQueue.length) settingsQueue.shift()();
     };
 
-    store.get("sync", { ...TRIGGERS, ...DIR_SYNC }, (v) => { Object.assign(S, v); finish(); });
+    store.get("sync", { ...TRIGGERS, ...DIR_SYNC, ...TYPE_SYNC }, (v) => { Object.assign(S, v); finish(); });
     store.get("local", { ...LOOK, ...DIR_LOCAL }, (v) => { Object.assign(S, v); repaint(); wins.forEach(applyLook); syncScrim(); finish(); });
   }
 
@@ -148,6 +151,7 @@
     pin: '<path d="M9 3h6l-1 6 3.5 3.5H6.5L10 9z"/><path d="M12 12.5V21"/>',
     side: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/>',
     rtl: '<path d="M20 6H4M20 12H10M20 18H8"/>',
+    keyboard: '<rect x="2.5" y="6" width="19" height="12" rx="3"/><path d="M6.5 10h.01M10 10h.01M13.5 10h.01M17 10h.01M8 14h8"/>',
     direction: '<path d="M20 5.5H10M20 10.5h-6.5M20 15.5H10"/><path d="M8 19.5H3.5M6 17l-2.5 2.5L6 22"/>',
     ltr: '<path d="M4 6h16M4 12h10M4 18h12"/>',
     smaller: '<path d="M3.5 18 8 6l4.5 12M5.2 14.2h5.6"/><path d="M15.5 12H21"/>',
@@ -502,6 +506,7 @@
         <button class="minibtn" type="button" data-mini="open" title="${t("extName")}" aria-label="${t("extName")}">${icon("logo")}</button>
         <button class="minibtn" type="button" data-mini="translate" title="${t("tipTranslate")}" aria-label="${t("tipTranslate")}">${icon("translate")}</button>
         <button class="minibtn" type="button" data-mini="direction" title="${t("tipPageDir")}" aria-label="${t("tipPageDir")}" hidden>${icon("direction")}</button>
+        <button class="minibtn" type="button" data-mini="layout" title="${t("tipLayout")}" aria-label="${t("tipLayout")}" hidden>${icon("keyboard")}</button>
       </div>
       <div class="bubble"></div>`;
 
@@ -518,6 +523,7 @@
       if (!btn) return;
       if (btn.dataset.mini === "open") { openContent(readSelection()); hideMini(); }
       else if (btn.dataset.mini === "direction") fixDirection();
+      else if (btn.dataset.mini === "layout") fixLayout();
       else quickTranslate();
     });
     bubble.addEventListener("click", (e) => {
@@ -528,6 +534,7 @@
         w.lang = S.trTarget;
       }
       if (btn.dataset.bubble === "dirYes" || btn.dataset.bubble === "dirNo") answerDirAsk(btn.dataset.bubble === "dirYes");
+      if (btn.dataset.bubble === "copy") copyPlain(bubble.dataset.text || "");
       hideBubble();
     });
     scrimEl.addEventListener("mousedown", () => { const top = frontWin(); if (top) closeWin(top); });
@@ -1698,6 +1705,55 @@
     });
   }
 
+  /* ---------- writing Persian ----------
+     The conversion and the direction work live in b8-typing.js; this part
+     only wires the button, the shortcuts and the bubble. Nothing here runs
+     while the switches are off. */
+
+  // text typed on the wrong keyboard: in a box it is replaced where it is,
+  // on the page it is shown in the bubble with a copy button
+  function fixLayout() {
+    const api = window.__b8Type;
+    if (!api) return;
+    const field = api.activeField();
+    const rect = field ? field.el.getBoundingClientRect() : selectionRect();
+    hideMini();
+    if (field) {
+      const result = api.convertField(field);
+      if (!result.done) showBubble(result.rect, t("kbNone"), false);
+      return;
+    }
+    const sel = window.getSelection();
+    const text = sel ? sel.toString() : "";
+    const to = api.targetOf(text);
+    const out = to ? api.convert(text, to) : text;
+    if (!text.trim() || out === text) { showBubble(rect, t("kbNone"), false); return; }
+    showBubble(rect, out, false,
+      `<div class="brow"><button class="btn" type="button" data-bubble="copy">${t("kbCopy")}</button><span class="grow"></span></div>`);
+  }
+
+  async function copyPlain(text) {
+    if (!text) return;
+    try { await navigator.clipboard.writeText(text); return; } catch (e) { /* fall through */ }
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.cssText = "position:fixed;top:0;left:0;opacity:0;";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); } catch (e) { /* nothing more to try */ }
+    ta.remove();
+  }
+
+  function flipTypeDirection() {
+    const api = window.__b8Type;
+    if (!api) return;
+    const field = api.activeField();
+    if (!field) { showBubble(null, t("typeDirNone"), false); return; }
+    api.flipDirection(field);
+  }
+
+  // the keyboard button shows only on text that looks mistyped
+  const layoutWanted = (text) => !!S.b8KbFix && !!window.__b8Type && !!window.__b8Type.guess(text);
+
   /* ---------- selection trigger ---------- */
 
   function selectionRect() {
@@ -1707,11 +1763,17 @@
     return rects.length ? rects[rects.length - 1] : null;
   }
 
-  function showMini() {
-    const rect = selectionRect();
+  // inField: a selection inside a text box, where only the keyboard button fits
+  function showMini(fieldRect, layout) {
+    const rect = fieldRect || selectionRect();
     if (!rect) return;
     ensureStage();
-    miniBar.querySelector('[data-mini="direction"]').hidden = !dirButtonShown();
+    const reader = !fieldRect && !!S.trgButton;
+    miniBar.querySelector('[data-mini="open"]').hidden = !reader;
+    miniBar.querySelector('[data-mini="translate"]').hidden = !reader;
+    miniBar.querySelector('[data-mini="direction"]').hidden = !(reader && dirButtonShown());
+    miniBar.querySelector('[data-mini="layout"]').hidden = !layout;
+    if (!reader && !layout) { hideMini(); return; }
     miniBar.classList.add("on");
     if (!scrollBound) {
       scrollBound = true;
@@ -1729,13 +1791,31 @@
 
   const fromPanel = (e) => host && e.composedPath && e.composedPath().some((n) => n === host);
 
+  // a selection inside an input or a textarea is not part of the page selection
+  function fieldPick() {
+    const api = window.__b8Type;
+    if (!api) return null;
+    const field = api.activeField();
+    if (!field || field.kind !== "field") return null;
+    const text = api.fieldSelection(field);
+    return text.trim() ? { field, text } : null;
+  }
+
   function maybeShowMini() {
     const sel = window.getSelection();
-    if (!sel || !sel.toString().trim()) { hideMini(); return; }
+    const text = sel ? sel.toString() : "";
+    const inField = text.trim() ? null : fieldPick();
+    if (!text.trim() && !inField) { hideMini(); return; }
     ensureSettings(() => {
-      if (!S.trgButton) { hideMini(); return; }
+      if (inField) {
+        if (layoutWanted(inField.text)) showMini(inField.field.el.getBoundingClientRect(), true);
+        else hideMini();
+        return;
+      }
       const still = window.getSelection();
-      if (still && still.toString().trim()) showMini();
+      const now = still ? still.toString() : "";
+      if (!now.trim()) { hideMini(); return; }
+      showMini(null, layoutWanted(now));
     });
   }
 
@@ -1771,6 +1851,17 @@
         // only the frame the keyboard is in answers the shortcut
         const framed = document.activeElement && document.activeElement.tagName === "IFRAME";
         if (document.hasFocus() && !framed) ensureSettings(() => { if (dirAllowed()) fixDirection(); });
+        sendResponse({ ok: true });
+      }
+
+      if (msg.type === "B8_KB" || msg.type === "B8_TYPEDIR") {
+        const framed = document.activeElement && document.activeElement.tagName === "IFRAME";
+        if (document.hasFocus() && !framed) {
+          ensureSettings(() => {
+            if (msg.type === "B8_KB" && S.b8KbFix) fixLayout();
+            if (msg.type === "B8_TYPEDIR" && S.b8TypeDir) flipTypeDirection();
+          });
+        }
         sendResponse({ ok: true });
       }
 

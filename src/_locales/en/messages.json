@@ -584,5 +584,50 @@
   },
   "dirAskNo": {
     "message": "No"
+  },
+  "typeSection": {
+    "message": "Writing Persian"
+  },
+  "kbFix": {
+    "message": "Fix text typed on the wrong keyboard"
+  },
+  "kbFixHint": {
+    "message": "Turns “sghl” into “سلام” and back. The keyboard button shows only on text that looks mistyped; the shortcut converts the selection, or the line you are typing."
+  },
+  "typeDir": {
+    "message": "Writing direction in text boxes"
+  },
+  "typeDirHint": {
+    "message": "Its shortcut turns the text box you are typing in right to left, so mixed Persian and English stays in order; pressing again puts it back. Password fields are never touched."
+  },
+  "typeDirAuto": {
+    "message": "Automatic in boxes that start in Persian"
+  },
+  "typeDirAutoHint": {
+    "message": "A box turns right to left by itself as soon as its text starts in Persian. While on, a small listener runs on every page."
+  },
+  "kbShortcut": {
+    "message": "Keyboard fix"
+  },
+  "typeDirShortcut": {
+    "message": "Writing direction"
+  },
+  "cmdLayout": {
+    "message": "Fix text typed on the wrong keyboard (Persian ↔ English)"
+  },
+  "cmdTypeDir": {
+    "message": "Switch the writing direction of the text box"
+  },
+  "tipLayout": {
+    "message": "Fix the keyboard: sghl → سلام"
+  },
+  "kbNone": {
+    "message": "Nothing here to convert."
+  },
+  "kbCopy": {
+    "message": "Copy"
+  },
+  "typeDirNone": {
+    "message": "Click inside a text box first."
   }
 }
