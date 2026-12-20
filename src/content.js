@@ -34,7 +34,10 @@
     fontSize: 19, lineHeight: 2, fontFamily: "vazir", theme: "system",
     dimPage: false, trWeb: true, ttsWeb: false, accent: "brand", trTarget: "fa"
   };
-  const S = { ...TRIGGERS, ...LOOK };
+  // page text direction: the mode and switches sync, the site lists stay local
+  const DIR_SYNC = { b8DirMode: "click", b8DirButton: true, b8DirFont: true, b8DirSuggest: true };
+  const DIR_LOCAL = { b8DirSites: [], b8DirNever: [] };
+  const S = { ...TRIGGERS, ...LOOK, ...DIR_SYNC, ...DIR_LOCAL };
 
   let settingsState = 0;
   const settingsQueue = [];
@@ -68,8 +71,8 @@
       while (settingsQueue.length) settingsQueue.shift()();
     };
 
-    store.get("sync", TRIGGERS, (v) => { Object.assign(S, v); finish(); });
-    store.get("local", LOOK, (v) => { Object.assign(S, v); repaint(); wins.forEach(applyLook); syncScrim(); finish(); });
+    store.get("sync", { ...TRIGGERS, ...DIR_SYNC }, (v) => { Object.assign(S, v); finish(); });
+    store.get("local", { ...LOOK, ...DIR_LOCAL }, (v) => { Object.assign(S, v); repaint(); wins.forEach(applyLook); syncScrim(); finish(); });
   }
 
   const FONTS = {
@@ -145,6 +148,7 @@
     pin: '<path d="M9 3h6l-1 6 3.5 3.5H6.5L10 9z"/><path d="M12 12.5V21"/>',
     side: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/>',
     rtl: '<path d="M20 6H4M20 12H10M20 18H8"/>',
+    direction: '<path d="M20 5.5H10M20 10.5h-6.5M20 15.5H10"/><path d="M8 19.5H3.5M6 17l-2.5 2.5L6 22"/>',
     ltr: '<path d="M4 6h16M4 12h10M4 18h12"/>',
     smaller: '<path d="M3.5 18 8 6l4.5 12M5.2 14.2h5.6"/><path d="M15.5 12H21"/>',
     bigger: '<path d="M3.5 18 8 6l4.5 12M5.2 14.2h5.6"/><path d="M15.5 12H21M18.25 9.25v5.5"/>',
@@ -219,6 +223,7 @@
   }
   .minibtn:hover { background: var(--accent); color: var(--accent-ink); transform: scale(1.06); }
   .minibtn:active { transform: scale(.92); }
+  .minibtn[hidden] { display: none; }
 
   .bubble {
     position: absolute; pointer-events: auto; display: none; max-width: 340px;
@@ -496,6 +501,7 @@
       <div class="minibar">
         <button class="minibtn" type="button" data-mini="open" title="${t("extName")}" aria-label="${t("extName")}">${icon("logo")}</button>
         <button class="minibtn" type="button" data-mini="translate" title="${t("tipTranslate")}" aria-label="${t("tipTranslate")}">${icon("translate")}</button>
+        <button class="minibtn" type="button" data-mini="direction" title="${t("tipPageDir")}" aria-label="${t("tipPageDir")}" hidden>${icon("direction")}</button>
       </div>
       <div class="bubble"></div>`;
 
@@ -511,6 +517,7 @@
       const btn = e.target.closest("[data-mini]");
       if (!btn) return;
       if (btn.dataset.mini === "open") { openContent(readSelection()); hideMini(); }
+      else if (btn.dataset.mini === "direction") fixDirection();
       else quickTranslate();
     });
     bubble.addEventListener("click", (e) => {
@@ -520,6 +527,7 @@
         const w = openContent({ text: bubble.dataset.text || "", html: "" });
         w.lang = S.trTarget;
       }
+      if (btn.dataset.bubble === "dirYes" || btn.dataset.bubble === "dirNo") answerDirAsk(btn.dataset.bubble === "dirYes");
       hideBubble();
     });
     scrimEl.addEventListener("mousedown", () => { const top = frontWin(); if (top) closeWin(top); });
@@ -1433,12 +1441,13 @@
     showBubble(rect, holder.innerText, true);
   }
 
-  function showBubble(rect, text, withActions) {
+  function showBubble(rect, text, withActions, extraRow) {
     ensureStage();
     bubble.dataset.text = text;
     const dir = detectDir(text);
     bubble.innerHTML = `<div dir="${dir}" style="text-align:${dir === "rtl" ? "right" : "left"}">${escapeHtml(text)}</div>` +
-      (withActions ? `<div class="brow"><button class="btn" type="button" data-bubble="expand">${t("bubbleOpen")}</button><span class="grow"></span></div>` : "");
+      (withActions ? `<div class="brow"><button class="btn" type="button" data-bubble="expand">${t("bubbleOpen")}</button><span class="grow"></span></div>` : "") +
+      (extraRow || "");
     bubble.style.fontFamily = FONTS[S.fontFamily] || FONTS.vazir;
     bubble.classList.add("on");
     const width = Math.min(340, bubble.offsetWidth || 340);
@@ -1623,6 +1632,72 @@
     return { text: best.innerText.trim(), html: sanitizeFragment(clone) };
   }
 
+  /* ---------- page text direction ----------
+     The work itself lives in b8-direction.js; this part decides whether the
+     button shows, and asks once about the automatic mode. Nothing here runs
+     before the button or the shortcut is used. */
+
+  const DIR_HOST = (location.hostname || "").toLowerCase().replace(/^www\./, "");
+  const onDirList = (list) => !!DIR_HOST && Array.isArray(list) &&
+    list.some((h) => typeof h === "string" && h && (DIR_HOST === h || DIR_HOST.endsWith("." + h)));
+
+  function dirAllowed() {
+    if (S.b8DirMode === "off" || !window.__b8Dir || onDirList(S.b8DirNever)) return false;
+    if (S.b8DirMode === "selective") return onDirList(S.b8DirSites);
+    return true;
+  }
+  const dirButtonShown = () => !!S.b8DirButton && dirAllowed();
+
+  // with a selection: its blocks; without one (the shortcut): the whole page.
+  // Pressing again on text that is already fixed puts it back.
+  function fixDirection() {
+    const api = window.__b8Dir;
+    if (!api) return;
+    const sel = window.getSelection();
+    const picked = !!sel && !sel.isCollapsed && !!sel.toString().trim();
+    const result = picked ? api.fixSelection(!!S.b8DirFont) : api.togglePage(!!S.b8DirFont);
+    // read after the change: the text may have moved to the other side
+    const rect = picked ? selectionRect() : null;
+    hideMini();
+    if (!result.fixed && !result.restored) { showBubble(rect, t("dirNone"), false); return; }
+    if (result.fixed) countDirUse(rect);
+  }
+
+  // after the third use on one site, the automatic mode is offered once
+  function countDirUse(rect) {
+    if (!S.b8DirSuggest || S.b8DirMode !== "click" || !DIR_HOST || onDirList(S.b8DirSites)) return;
+    store.get("local", { b8DirCounts: {}, b8DirAsked: [] }, (v) => {
+      const asked = Array.isArray(v.b8DirAsked) ? v.b8DirAsked.filter((h) => typeof h === "string") : [];
+      if (asked.includes(DIR_HOST)) return;
+      const counts = v.b8DirCounts && typeof v.b8DirCounts === "object" && !Array.isArray(v.b8DirCounts) ? v.b8DirCounts : {};
+      const used = (Number(counts[DIR_HOST]) || 0) + 1;
+      delete counts[DIR_HOST];
+      if (used < 3) {
+        counts[DIR_HOST] = used;
+        const hosts = Object.keys(counts);
+        for (const old of hosts.slice(0, Math.max(0, hosts.length - 200))) delete counts[old];
+        store.set("local", { b8DirCounts: counts });
+        return;
+      }
+      asked.push(DIR_HOST);
+      store.set("local", { b8DirCounts: counts, b8DirAsked: asked.slice(-500) });
+      showBubble(rect, t("dirAsk"), false,
+        `<div class="brow"><button class="btn" type="button" data-bubble="dirYes">${t("dirAskYes")}</button>` +
+        `<button class="btn" type="button" data-bubble="dirNo">${t("dirAskNo")}</button><span class="grow"></span></div>`);
+    });
+  }
+
+  function answerDirAsk(yes) {
+    if (!yes || !DIR_HOST) return;
+    store.get("local", { b8DirSites: [], b8DirNever: [] }, (v) => {
+      const sites = Array.isArray(v.b8DirSites) ? v.b8DirSites.filter((h) => typeof h === "string") : [];
+      const never = Array.isArray(v.b8DirNever) ? v.b8DirNever.filter((h) => h !== DIR_HOST) : [];
+      if (!sites.includes(DIR_HOST)) sites.push(DIR_HOST);
+      store.set("local", { b8DirSites: sites, b8DirNever: never });
+      if (window.__b8Dir) window.__b8Dir.startAuto(!!S.b8DirFont);
+    });
+  }
+
   /* ---------- selection trigger ---------- */
 
   function selectionRect() {
@@ -1636,6 +1711,7 @@
     const rect = selectionRect();
     if (!rect) return;
     ensureStage();
+    miniBar.querySelector('[data-mini="direction"]').hidden = !dirButtonShown();
     miniBar.classList.add("on");
     if (!scrollBound) {
       scrollBound = true;
@@ -1688,6 +1764,23 @@
         else if (msg.fallbackText) w = openContent({ text: msg.fallbackText, html: "" });
         else if (IS_TOP && !framed) w = openContent(null);
         if (w && msg.translate) ensureSettings(() => translateTo(w, S.trTarget || "fa"));
+        sendResponse({ ok: true });
+      }
+
+      if (msg.type === "B8_DIR") {
+        // only the frame the keyboard is in answers the shortcut
+        const framed = document.activeElement && document.activeElement.tagName === "IFRAME";
+        if (document.hasFocus() && !framed) ensureSettings(() => { if (dirAllowed()) fixDirection(); });
+        sendResponse({ ok: true });
+      }
+
+      if (msg.type === "B8_DIR_AUTO") {
+        ensureSettings(() => { if (window.__b8Dir) window.__b8Dir.startAuto(!!S.b8DirFont); });
+        sendResponse({ ok: true });
+      }
+
+      if (msg.type === "B8_DIR_OFF") {
+        if (window.__b8Dir) window.__b8Dir.restoreAll();
         sendResponse({ ok: true });
       }
 

@@ -53,7 +53,7 @@ Each one can be switched off independently from the settings popup:
 | Trigger | Behaviour |
 | --- | --- |
 | Button near selection | A small icon button appears under the selection. |
-| Keyboard shortcut | `Alt + R` opens the reader, `Alt + T` opens it already translated (on macOS, `Control + R` and `Control + T`). Chrome silently drops a suggested key when another extension owns it, so the settings page shows the keys Chrome actually assigned — click **Set shortcut** to change either one. |
+| Keyboard shortcut | `Alt + R` opens the reader, `Alt + T` opens it already translated, `Alt + P` right-aligns the Persian text of the page (on macOS, `Control + R`, `Control + T` and `Control + P`). Chrome silently drops a suggested key when another extension owns it, so the settings page shows the keys Chrome actually assigned — click **Set shortcut** to change any of them. |
 | Right-click menu | Adds *Open in Focus Reader* to the selection menu. |
 
 ## Inside the panel
@@ -82,11 +82,17 @@ Once a text has been translated, switching between the original and any translat
 
 **Whole-page reading.** *Read this page* pulls the main article out of the page and opens it in the panel, without ads or sidebars.
 
+**Right-align the page's own text.** A third button next to translate sets the selected Persian text of the page itself right to left, so dots, brackets and English words fall in the right place. `Alt + P` does the same for the selection, or for the whole page when nothing is selected; pressing again puts the page back exactly as it was. Persian is told apart by counting words, not letters, so a sentence that starts and ends in English is still recognised. Fields, code, editors and pages that are already right to left are left alone. A separate switch shows the fixed text in Vazirmatn — only the Persian letters; English words keep the site's font.
+
+Modes: *Off*, *On click* (the default: nothing runs on a page until you press the button or the key), *Automatic* (every site, except sites set to *Never*) and *Chosen sites* (only the sites on your list). The popup sets the open site to *Default*, *Automatic* or *Never*; the settings page keeps the list of automatic sites. With the smart suggestion on, the third use on one site asks once whether to make it automatic.
+
 ---
 
 ## Performance
 
 The content script is deliberately inert until you use it. On page load it attaches four passive listeners and nothing else: no DOM is created, no settings are read from storage, no font is fetched, no timers run. The panel's markup, stylesheet, and font are built on the first selection and reused afterwards. Frames smaller than 260×200 (ad slots, tracking pixels) are skipped entirely, and the scroll listener is registered only while the selection button is on screen — passively, so it can never block scrolling.
+
+Right-aligning the page follows the same rule. `b8-direction.js` only defines functions when it loads; it runs when you press the button or the key. The automatic mode is not part of the page script at all: it is registered with Chrome only for the sites it covers, so in the default click mode no page gets an observer, a timer or a storage read. Where it does run, it skips pages that are already right to left and handles new content in one batch after the page settles.
 
 ## Privacy
 
@@ -105,6 +111,8 @@ src/                  the extension itself — this folder is what Chrome loads
   manifest.json       Manifest V3
   background.js       service worker: menus, shortcuts, AI and translation requests
   content.js          the panel, windows, dock, tools — everything on the page
+  b8-direction.js     right-aligning the page's own Persian text, and putting it back
+  b8-dir-auto.js      starts the automatic mode on the sites it is registered for
   palette.js          accent colour generation
   popup.*             settings page (also used as the options page)
   sidepanel.*         Chrome side-panel view

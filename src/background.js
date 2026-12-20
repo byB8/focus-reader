@@ -66,7 +66,53 @@ chrome.runtime.onInstalled.addListener(refreshMenu);
 chrome.runtime.onStartup.addListener(refreshMenu);
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === "sync" && changes.trgMenu) refreshMenu();
+  if ((area === "sync" && changes.b8DirMode) || (area === "local" && (changes.b8DirSites || changes.b8DirNever))) b8DirSync();
 });
+
+/* ---------- page text direction ----------
+   The automatic mode is a content script registered only for the sites it
+   covers. In the default click mode nothing is registered, so pages get no
+   extra script, observer or storage read until the button is pressed. */
+
+const B8_DIR_SCRIPT = "b8-dir-auto";
+const B8_HOST = /^(?=.{1,253}$)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$/;
+let b8DirChain = Promise.resolve();
+
+function b8DirPatterns(hosts) {
+  const out = [];
+  for (const host of Array.isArray(hosts) ? hosts : []) {
+    if (typeof host === "string" && B8_HOST.test(host)) out.push(`*://*.${host}/*`);
+  }
+  return out;
+}
+
+function b8DirSync() {
+  b8DirChain = b8DirChain.then(async () => {
+    const { b8DirMode } = await chrome.storage.sync.get({ b8DirMode: "click" });
+    const { b8DirSites, b8DirNever } = await chrome.storage.local.get({ b8DirSites: [], b8DirNever: [] });
+    let matches = [];
+    if (b8DirMode === "auto") matches = ["<all_urls>"];
+    else if (b8DirMode === "click" || b8DirMode === "selective") matches = b8DirPatterns(b8DirSites);
+    const excludeMatches = b8DirPatterns(b8DirNever);
+
+    const existing = await chrome.scripting.getRegisteredContentScripts({ ids: [B8_DIR_SCRIPT] });
+    if (existing.length) await chrome.scripting.unregisterContentScripts({ ids: [B8_DIR_SCRIPT] });
+    if (!matches.length) return;
+    await chrome.scripting.registerContentScripts([{
+      id: B8_DIR_SCRIPT,
+      js: ["b8-direction.js", "b8-dir-auto.js"],
+      matches,
+      excludeMatches,
+      allFrames: true,
+      runAt: "document_idle",
+      persistAcrossSessions: true
+    }]);
+  }).catch((err) => console.warn("Focus Reader: direction setup failed", err));
+  return b8DirChain;
+}
+
+chrome.runtime.onInstalled.addListener(b8DirSync);
+chrome.runtime.onStartup.addListener(b8DirSync);
 
 // a tab id below 0 means no real tab (devtools, the PDF viewer, some browser pages)
 const b8IsTab = (tab) => !!tab && typeof tab.id === "number" && tab.id >= 0;
@@ -89,6 +135,10 @@ chrome.commands.onCommand.addListener(async (command) => {
   if (!b8IsTab(tab)) return;
   if (command === "show-selection") deliver(tab.id, { type: "B8_SHOW", fallbackText: "" });
   if (command === "translate-selection") deliver(tab.id, { type: "B8_SHOW", fallbackText: "", translate: true });
+  if (command === "fix-direction") {
+    const { b8DirMode } = await chrome.storage.sync.get({ b8DirMode: "click" });
+    if (b8DirMode !== "off") deliver(tab.id, { type: "B8_DIR" });
+  }
 });
 
 /* ---------- messages ---------- */
@@ -606,7 +656,7 @@ function deliver(tabId, message, frameId) {
   chrome.tabs.sendMessage(tabId, message, options, () => {
     if (!chrome.runtime.lastError) return;
     const target = typeof frameId === "number" ? { tabId, frameIds: [frameId] } : { tabId, allFrames: true };
-    chrome.scripting.executeScript({ target, files: ["palette.js", "content.js"] }, () => {
+    chrome.scripting.executeScript({ target, files: ["palette.js", "b8-direction.js", "content.js"] }, () => {
       if (chrome.runtime.lastError) return;
       chrome.tabs.sendMessage(tabId, message, options, () => void chrome.runtime.lastError);
     });

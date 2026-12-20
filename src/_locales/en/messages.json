@@ -488,5 +488,101 @@
   "footVersion": {
     "message": "Version",
     "description": "Label before the version number at the foot of the settings page"
+  },
+  "dirSection": {
+    "message": "Page text direction"
+  },
+  "dirMode": {
+    "message": "Mode"
+  },
+  "dirModeOff": {
+    "message": "Off"
+  },
+  "dirModeClick": {
+    "message": "On click"
+  },
+  "dirModeAuto": {
+    "message": "Automatic"
+  },
+  "dirModeSelective": {
+    "message": "Chosen sites"
+  },
+  "dirNoteOff": {
+    "message": "Page text is never changed."
+  },
+  "dirNoteClick": {
+    "message": "Nothing runs on a page until you press the button or the shortcut."
+  },
+  "dirNoteAuto": {
+    "message": "Persian text on every site is set right to left as it appears, except sites set to never."
+  },
+  "dirNoteSelective": {
+    "message": "Only the automatic sites below are changed; elsewhere the button does not appear."
+  },
+  "dirSite": {
+    "message": "This site"
+  },
+  "dirSiteDefault": {
+    "message": "Default"
+  },
+  "dirSiteAuto": {
+    "message": "Automatic"
+  },
+  "dirSiteNever": {
+    "message": "Never"
+  },
+  "dirButton": {
+    "message": "Button in the bubble"
+  },
+  "dirButtonHint": {
+    "message": "A third button next to translate, to right-align the selected text"
+  },
+  "dirFont": {
+    "message": "Vazirmatn font on Persian text"
+  },
+  "dirFontHint": {
+    "message": "Only on the text that gets right-aligned"
+  },
+  "dirSuggest": {
+    "message": "Smart suggestion"
+  },
+  "dirSuggestHint": {
+    "message": "After three uses on one site, asks once whether to make it automatic"
+  },
+  "dirSites": {
+    "message": "Automatic sites"
+  },
+  "dirSiteAdd": {
+    "message": "+ Add site"
+  },
+  "dirSiteSave": {
+    "message": "Add"
+  },
+  "dirSiteRemove": {
+    "message": "Remove"
+  },
+  "dirSiteInvalid": {
+    "message": "That does not look like a site address."
+  },
+  "dirShortcut": {
+    "message": "Right-align page"
+  },
+  "cmdDirection": {
+    "message": "Right-align the Persian text of the page or the selection"
+  },
+  "tipPageDir": {
+    "message": "Right-align this text"
+  },
+  "dirNone": {
+    "message": "No Persian text here to right-align."
+  },
+  "dirAsk": {
+    "message": "Right-align this site automatically from now on?"
+  },
+  "dirAskYes": {
+    "message": "Yes"
+  },
+  "dirAskNo": {
+    "message": "No"
   }
 }

@@ -114,6 +114,66 @@
           </ul>
         </section>
 
+        <section id="secDir">
+          <h2 data-i18n="dirSection"></h2>
+
+          <div class="field b8-field-stack">
+            <span class="label" data-i18n="dirMode"></span>
+            <div class="seg" id="b8DirMode">
+              <button type="button" data-value="off" data-i18n="dirModeOff"></button>
+              <button type="button" data-value="click" data-i18n="dirModeClick"></button>
+              <button type="button" data-value="auto" data-i18n="dirModeAuto"></button>
+              <button type="button" data-value="selective" data-i18n="dirModeSelective"></button>
+            </div>
+          </div>
+          <p class="note b8-dir-mode-note" id="b8DirModeNote"></p>
+
+          <div class="field b8-field-stack" id="b8DirSiteRow" hidden>
+            <span class="label" data-i18n="dirSite"></span>
+            <div class="seg" id="b8DirSite">
+              <button type="button" data-value="default" data-i18n="dirSiteDefault"></button>
+              <button type="button" data-value="auto" data-i18n="dirSiteAuto"></button>
+              <button type="button" data-value="never" data-i18n="dirSiteNever"></button>
+            </div>
+          </div>
+
+          <ul class="rows">
+            <li>
+              <label for="b8DirButton">
+                <span class="name" data-i18n="dirButton"></span>
+                <span class="hint" data-i18n="dirButtonHint"></span>
+              </label>
+              <input type="checkbox" id="b8DirButton" class="switch">
+            </li>
+            <li>
+              <label for="b8DirFont">
+                <span class="name" data-i18n="dirFont"></span>
+                <span class="hint" data-i18n="dirFontHint"></span>
+              </label>
+              <input type="checkbox" id="b8DirFont" class="switch">
+            </li>
+            <li>
+              <label for="b8DirSuggest">
+                <span class="name" data-i18n="dirSuggest"></span>
+                <span class="hint" data-i18n="dirSuggestHint"></span>
+              </label>
+              <input type="checkbox" id="b8DirSuggest" class="switch">
+            </li>
+          </ul>
+
+          <div class="field b8-dir-sites" id="b8DirSitesRow" hidden>
+            <span class="label" data-i18n="dirSites"></span>
+            <div class="b8-chips" id="b8DirSites">
+              <button type="button" class="b8-chip b8-chip-add" id="b8DirAdd" data-i18n="dirSiteAdd"></button>
+            </div>
+          </div>
+          <div class="b8-dir-add" id="b8DirAddRow" hidden>
+            <input type="text" id="b8DirAddInput" class="text" autocomplete="off" spellcheck="false" dir="ltr" placeholder="example.com">
+            <button type="button" class="ghost" id="b8DirAddSave" data-i18n="dirSiteSave"></button>
+          </div>
+          <p class="note" id="b8DirSitesNote" hidden></p>
+        </section>
+
         <section id="secAI">
           <h2 data-i18n="settingsAI"></h2>
 

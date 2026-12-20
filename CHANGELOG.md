@@ -8,6 +8,26 @@ Focus Reader is complete. New versions ship when a feature earns its place or a 
 
 ## [Unreleased]
 
+## [2.2.0] — 2026-12-19
+
+### Added
+
+- **Right-align the page's own text** — a third button next to translate sets the selected Persian text of the page right to left, so dots, brackets and English words fall in place. Pressing it again on the same text puts the page back exactly as it was. Lists follow their items so the bullets move too; centred and justified text keep their alignment; fields, code, editors and pages that are already right to left are left alone. Persian is detected by counting words, not letters, so sentences that start or end with long English words are recognised.
+- **Shortcut** `Alt + P` (macOS `Control + P`): right-aligns the selection, or the whole page when nothing is selected, and puts it back on the second press. It is shown on the settings page with the other keys.
+- **Page text direction settings** — mode *Off*, *On click* (default), *Automatic* or *Chosen sites*; a switch for the button in the bubble; a separate switch for the Vazirmatn font on the fixed text, limited to Persian letters so English words keep the site's font; and a smart suggestion that, after three uses on one site, asks once whether to make it automatic.
+- **Per-site choice** in the popup (*Default*, *Automatic*, *Never*) that takes effect on the open page at once, and a list of automatic sites with add and remove on the settings page. Sites are stored locally as names only.
+
+### Changed
+
+- In the default click mode pages get nothing new: `b8-direction.js` only defines functions until the button or the key is used. The automatic mode is registered with Chrome only for the sites it covers, watches new content in batches, and stops when the page is put back or the site is set to never.
+- On the settings page the right column now reads: page text direction, ways to open the window, AI connection.
+- The privacy policy describes how page text is read for right-aligning and what is stored for it. No new permission is added.
+
+### Fixed
+
+- In the popup, the four direction modes no longer squeeze into the space beside their label: in this section the label sits above and the buttons take the full width, so *Chosen sites* stays on one line.
+- The store listing names `Alt + P` and describes the right-align feature.
+
 ## [2.1.0] — 2026-12-18
 
 ### Added
@@ -142,7 +162,8 @@ First public release. Earlier versions were private builds used by the author an
 - The content script stays inert until first use — four passive listeners on page load and nothing else.
 - No servers, no analytics, no accounts. See `PRIVACY.md`.
 
-[Unreleased]: https://github.com/byB8/focus-reader/compare/v2.1.0...HEAD
+[Unreleased]: https://github.com/byB8/focus-reader/compare/v2.2.0...HEAD
+[2.2.0]: https://github.com/byB8/focus-reader/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/byB8/focus-reader/compare/v2.0.2...v2.1.0
 [2.0.2]: https://github.com/byB8/focus-reader/compare/v2.0.1...v2.0.2
 [2.0.1]: https://github.com/byB8/focus-reader/compare/v2.0.0...v2.0.1

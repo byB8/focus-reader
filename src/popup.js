@@ -50,7 +50,9 @@ function layoutOptions() {
   const colA = document.getElementById("colA");
   const colB = document.getElementById("colB");
   colA.append(document.getElementById("secLook"), document.getElementById("secPanel"));
-  colB.append(document.getElementById("secAI"), document.getElementById("secHow"));
+  colB.append(document.getElementById("secDir"), document.getElementById("secHow"), document.getElementById("secAI"));
+  // the site list belongs to the options tab; "this site" to the popup
+  document.getElementById("b8DirSitesRow").hidden = false;
 }
 
 /* the version is read from the manifest so it never needs updating by hand */
@@ -84,7 +86,7 @@ chrome.commands.getAll((commands) => {
     const found = (commands || []).find((c) => c.name === name);
     return `${chrome.i18n.getMessage(textKey)}: ${found && found.shortcut ? found.shortcut : "—"}`;
   };
-  keyHint.textContent = `${label("show-selection", "shortcutNow")} · ${label("translate-selection", "trShortcut")}`;
+  keyHint.textContent = `${label("show-selection", "shortcutNow")} · ${label("translate-selection", "trShortcut")} · ${label("fix-direction", "dirShortcut")}`;
 });
 
 document.getElementById("shortcut").addEventListener("click", () => {
@@ -326,4 +328,165 @@ document.getElementById("openSide").addEventListener("click", () => {
     try { chrome.sidePanel.open({ tabId: tab.id }); window.close(); }
     catch (e) { note.textContent = chrome.i18n.getMessage("pageUnavailable"); note.hidden = false; }
   });
+});
+
+/* ---------- page text direction ----------
+   The mode and the switches sync like the triggers; the site lists are
+   hostnames only and stay in this browser. The background page turns the
+   lists into the automatic mode's registration. */
+
+const B8_DIR_SYNC = { b8DirMode: "click", b8DirButton: true, b8DirFont: true, b8DirSuggest: true };
+const B8_DIR_LOCAL = { b8DirSites: [], b8DirNever: [] };
+const B8_DIR_NOTES = { off: "dirNoteOff", click: "dirNoteClick", auto: "dirNoteAuto", selective: "dirNoteSelective" };
+const b8DirLists = { b8DirSites: [], b8DirNever: [] };
+let b8DirMode = "click";
+let b8DirHost = "";
+
+const b8DirModeNote = document.getElementById("b8DirModeNote");
+const b8DirSiteRow = document.getElementById("b8DirSiteRow");
+const b8DirChips = document.getElementById("b8DirSites");
+const b8DirAdd = document.getElementById("b8DirAdd");
+const b8DirAddRow = document.getElementById("b8DirAddRow");
+const b8DirAddInput = document.getElementById("b8DirAddInput");
+const b8DirSitesNote = document.getElementById("b8DirSitesNote");
+
+// a typed address or a bare name becomes a lower-case hostname, without www.
+function b8DirHostOf(raw) {
+  const text = String(raw || "").trim().toLowerCase();
+  if (!text) return "";
+  let host = "";
+  try { host = new URL(/^[a-z][a-z0-9+.-]*:\/\//.test(text) ? text : `https://${text}`).hostname; } catch (e) { return ""; }
+  host = host.replace(/^www\./, "").replace(/\.$/, "");
+  const valid = /^(?=.{1,253}$)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$/;
+  return valid.test(host) ? host : "";
+}
+
+const b8DirClean = (list) => [...new Set((Array.isArray(list) ? list : []).map(b8DirHostOf).filter(Boolean))];
+
+function b8DirSave(patch) {
+  Object.assign(b8DirLists, patch);
+  chrome.storage.local.set(patch);
+}
+
+function b8DirPaintNote() {
+  b8DirModeNote.textContent = chrome.i18n.getMessage(B8_DIR_NOTES[b8DirMode] || "dirNoteClick");
+}
+
+function b8DirPaintChips() {
+  for (const chip of [...b8DirChips.querySelectorAll(".b8-chip:not(.b8-chip-add)")]) chip.remove();
+  for (const host of b8DirLists.b8DirSites) {
+    const chip = document.createElement("span");
+    chip.className = "b8-chip";
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.textContent = "×";
+    remove.title = chrome.i18n.getMessage("dirSiteRemove");
+    remove.setAttribute("aria-label", `${chrome.i18n.getMessage("dirSiteRemove")} ${host}`);
+    remove.addEventListener("click", () => {
+      b8DirSave({ b8DirSites: b8DirLists.b8DirSites.filter((h) => h !== host) });
+      b8DirPaintChips();
+      b8DirPaintSite();
+    });
+    const name = document.createElement("span");
+    name.textContent = host;
+    chip.append(remove, name);
+    b8DirChips.insertBefore(chip, b8DirAdd);
+  }
+}
+
+let b8DirPaintSiteSeg = () => {};
+function b8DirSiteState() {
+  if (!b8DirHost) return "default";
+  if (b8DirLists.b8DirNever.includes(b8DirHost)) return "never";
+  if (b8DirLists.b8DirSites.includes(b8DirHost)) return "auto";
+  return "default";
+}
+function b8DirPaintSite() { b8DirPaintSiteSeg(b8DirSiteState()); }
+
+function b8DirTellTab(type) {
+  chrome.runtime.sendMessage({ type: "B8_RELAY", payload: { type } }, () => void chrome.runtime.lastError);
+}
+
+chrome.storage.sync.get(B8_DIR_SYNC, (values) => {
+  b8DirMode = values.b8DirMode;
+  const paintMode = segment("b8DirMode", (raw) => {
+    b8DirMode = raw;
+    chrome.storage.sync.set({ b8DirMode: raw });
+    b8DirPaintNote();
+  });
+  paintMode(b8DirMode);
+  b8DirPaintNote();
+
+  for (const key of ["b8DirButton", "b8DirFont", "b8DirSuggest"]) {
+    const box = document.getElementById(key);
+    box.checked = !!values[key];
+    box.addEventListener("change", () => chrome.storage.sync.set({ [key]: box.checked }));
+  }
+});
+
+chrome.storage.local.get(B8_DIR_LOCAL, (values) => {
+  b8DirLists.b8DirSites = b8DirClean(values.b8DirSites);
+  b8DirLists.b8DirNever = b8DirClean(values.b8DirNever);
+  b8DirPaintChips();
+
+  b8DirPaintSiteSeg = segment("b8DirSite", (raw) => {
+    if (!b8DirHost) return;
+    const sites = b8DirLists.b8DirSites.filter((h) => h !== b8DirHost);
+    const never = b8DirLists.b8DirNever.filter((h) => h !== b8DirHost);
+    if (raw === "auto") sites.push(b8DirHost);
+    if (raw === "never") never.push(b8DirHost);
+    b8DirSave({ b8DirSites: sites, b8DirNever: never });
+    b8DirPaintChips();
+    // the open page follows at once; other tabs follow on their next load
+    if (raw === "auto") b8DirTellTab("B8_DIR_AUTO");
+    if (raw === "never") b8DirTellTab("B8_DIR_OFF");
+  });
+
+  // "this site" is offered in the popup, for ordinary web pages only
+  if (!document.body.classList.contains("wide")) {
+    chrome.tabs.query({ active: true, currentWindow: true }, ([tab]) => {
+      const url = tab && tab.url ? tab.url : "";
+      if (!/^https?:\/\//i.test(url)) return;
+      b8DirHost = b8DirHostOf(url);
+      if (!b8DirHost) return;
+      b8DirSiteRow.hidden = false;
+      b8DirPaintSite();
+    });
+  }
+});
+
+b8DirAdd.addEventListener("click", () => {
+  b8DirAddRow.hidden = !b8DirAddRow.hidden;
+  b8DirSitesNote.hidden = true;
+  if (!b8DirAddRow.hidden) b8DirAddInput.focus();
+});
+
+function b8DirAddSite() {
+  const host = b8DirHostOf(b8DirAddInput.value);
+  if (!host) {
+    b8DirSitesNote.textContent = chrome.i18n.getMessage("dirSiteInvalid");
+    b8DirSitesNote.hidden = false;
+    return;
+  }
+  b8DirSitesNote.hidden = true;
+  b8DirAddInput.value = "";
+  b8DirAddRow.hidden = true;
+  if (!b8DirLists.b8DirSites.includes(host)) {
+    b8DirSave({
+      b8DirSites: [...b8DirLists.b8DirSites, host],
+      b8DirNever: b8DirLists.b8DirNever.filter((h) => h !== host)
+    });
+  }
+  b8DirPaintChips();
+}
+
+document.getElementById("b8DirAddSave").addEventListener("click", b8DirAddSite);
+b8DirAddInput.addEventListener("keydown", (event) => { if (event.key === "Enter") b8DirAddSite(); });
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== "local" || !(changes.b8DirSites || changes.b8DirNever)) return;
+  if (changes.b8DirSites) b8DirLists.b8DirSites = b8DirClean(changes.b8DirSites.newValue);
+  if (changes.b8DirNever) b8DirLists.b8DirNever = b8DirClean(changes.b8DirNever.newValue);
+  b8DirPaintChips();
+  b8DirPaintSite();
 });

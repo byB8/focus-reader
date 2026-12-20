@@ -488,5 +488,101 @@
   "footVersion": {
     "message": "نسخه",
     "description": "Label before the version number at the foot of the settings page"
+  },
+  "dirSection": {
+    "message": "جهت متن صفحه"
+  },
+  "dirMode": {
+    "message": "حالت"
+  },
+  "dirModeOff": {
+    "message": "خاموش"
+  },
+  "dirModeClick": {
+    "message": "با کلیک"
+  },
+  "dirModeAuto": {
+    "message": "خودکار"
+  },
+  "dirModeSelective": {
+    "message": "انتخابی"
+  },
+  "dirNoteOff": {
+    "message": "متن صفحه هیچ‌وقت تغییر نمی‌کند."
+  },
+  "dirNoteClick": {
+    "message": "تا دکمه یا میانبر را نزنید، هیچ چیزی روی صفحه اجرا نمی‌شود."
+  },
+  "dirNoteAuto": {
+    "message": "متن فارسی همه سایت‌ها خودکار راست‌چین می‌شود، جز سایت‌هایی که «هرگز» گذاشته‌اید."
+  },
+  "dirNoteSelective": {
+    "message": "فقط سایت‌های خودکار پایین راست‌چین می‌شوند؛ در بقیه سایت‌ها دکمه هم دیده نمی‌شود."
+  },
+  "dirSite": {
+    "message": "این سایت"
+  },
+  "dirSiteDefault": {
+    "message": "پیش‌فرض"
+  },
+  "dirSiteAuto": {
+    "message": "خودکار"
+  },
+  "dirSiteNever": {
+    "message": "هرگز"
+  },
+  "dirButton": {
+    "message": "دکمه در حباب"
+  },
+  "dirButtonHint": {
+    "message": "دکمه سوم کنار ترجمه، برای راست‌چین کردن همان متن"
+  },
+  "dirFont": {
+    "message": "فونت وزیرمتن روی متن فارسی"
+  },
+  "dirFontHint": {
+    "message": "فقط روی همان متن‌هایی که راست‌چین می‌شوند"
+  },
+  "dirSuggest": {
+    "message": "پیشنهاد هوشمند"
+  },
+  "dirSuggestHint": {
+    "message": "بعد از سه بار استفاده در یک سایت، یک بار می‌پرسد خودکار شود یا نه"
+  },
+  "dirSites": {
+    "message": "سایت‌های خودکار"
+  },
+  "dirSiteAdd": {
+    "message": "+ افزودن سایت"
+  },
+  "dirSiteSave": {
+    "message": "افزودن"
+  },
+  "dirSiteRemove": {
+    "message": "حذف"
+  },
+  "dirSiteInvalid": {
+    "message": "این نشانی سایت به نظر نمی‌رسد."
+  },
+  "dirShortcut": {
+    "message": "راست‌چین صفحه"
+  },
+  "cmdDirection": {
+    "message": "راست‌چین کردن متن فارسی صفحه یا متن انتخاب‌شده"
+  },
+  "tipPageDir": {
+    "message": "راست‌چین کردن این متن"
+  },
+  "dirNone": {
+    "message": "اینجا متن فارسی برای راست‌چین کردن نیست."
+  },
+  "dirAsk": {
+    "message": "این سایت از این به بعد خودکار راست‌چین شود؟"
+  },
+  "dirAskYes": {
+    "message": "بله"
+  },
+  "dirAskNo": {
+    "message": "نه"
   }
 }
