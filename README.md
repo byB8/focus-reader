@@ -53,7 +53,7 @@ Each one can be switched off independently from the settings popup:
 | Trigger | Behaviour |
 | --- | --- |
 | Button near selection | A small icon button appears under the selection. |
-| Keyboard shortcut | `Alt + R` opens the reader, `Alt + T` opens it already translated, `Alt + P` right-aligns the Persian text of the page (on macOS, `Control + R`, `Control + T` and `Control + P`). Chrome silently drops a suggested key when another extension owns it, so the settings page shows the keys Chrome actually assigned — click **Set shortcut** to change either one. |
+| Keyboard shortcut | `Alt + R` opens the reader, `Alt + T` opens it already translated, `Alt + P` right-aligns the Persian text of the page (on macOS, `Control + R`, `Control + T` and `Control + P`). Chrome silently drops a suggested key when another extension owns it, so the settings page shows the keys Chrome actually assigned — click **Set shortcut** to change any of them. |
 | Right-click menu | Adds *Open in Focus Reader* to the selection menu. |
 
 ## Inside the panel
