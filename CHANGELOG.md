@@ -8,6 +8,31 @@ Focus Reader is complete. New versions ship when a feature earns its place or a 
 
 ## [Unreleased]
 
+## [2.3.0] — 2026-12-19
+
+### Added
+
+- **Fix text typed on the wrong keyboard** — Persian typed with the English layout ("sghl") becomes "سلام", and English typed with the Persian layout ("اثممخ") becomes "hello". The conversion follows the Persian Standard layout (ISIRI 9147), including the shift layer, the zero-width non-joiner key and Persian digits. In a text box or a rich editor the text is replaced where it is, through the browser's own insert command, so Ctrl+Z brings the old text back and a second press converts it back; on the page itself the converted text is shown in the bubble with a copy button. A keyboard button appears next to the selection only when the text looks mistyped.
+- **Shortcut** `Alt + K` (macOS `Control + K`): converts the selection, or the line before the caret when nothing is selected.
+- **Writing direction in text boxes** — a shortcut (no key is suggested, because Chrome allows only four; set it on the shortcuts page) turns the text box you are typing in right to left, so mixed Persian and English stays in order, and puts it back exactly on the second press. An automatic option turns a box right to left by itself as soon as its text starts in Persian. Password fields are never read or changed.
+- A **Writing Persian** section in settings, with a separate switch for each helper and the automatic option under the direction switch. All three are off by default.
+- **Right-click menu items** — *Right-align this text* on a selection, *Fix wrong keyboard* on a selection or inside a text box, and *Switch writing direction of this box* inside a text box. Each shows only while its own feature is on.
+- Pressing `Alt + K` or the writing direction key while its switch is off says so in a small bubble and where to turn it on, instead of doing nothing; `Alt + K` with nothing selected explains how to use it.
+
+### Changed
+
+- With the switches off, pages get nothing new: `b8-typing.js` only defines functions until a button or a key is used. The automatic writing direction is registered with Chrome only while its switches are on, adds one passive input listener, and removes it and puts the boxes back when switched off.
+- The privacy policy describes how selected text and text boxes are read for these helpers. No new permission is added.
+- The settings page lists every shortcut in one **Keyboard shortcuts** section, with the keys Chrome actually assigned and one button to change them, in place of the two separate buttons and the key lines under each switch.
+- The two columns of the settings page are balanced: reading style, panel, ways to open the window and shortcuts on the left; page text direction, writing Persian and the AI connection on the right.
+- The store listing and the readmes describe the writing helpers and `Alt + K`.
+- The *Keyboard shortcut* switch now covers only the reader's own keys (`Alt + R`, `Alt + T`); the other keys follow their own feature's switch.
+- The help text of the keyboard fix says plainly what it is for and how to use it.
+
+### Fixed
+
+- In tabs that were open before the extension was updated or reloaded, the old cut-off copy of the page script no longer keeps the new one out, so the keys and menu items work there without reloading the tab, and the old copy's buttons are taken off the page.
+
 ## [2.2.0] — 2026-12-19
 
 ### Added
@@ -162,7 +187,8 @@ First public release. Earlier versions were private builds used by the author an
 - The content script stays inert until first use — four passive listeners on page load and nothing else.
 - No servers, no analytics, no accounts. See `PRIVACY.md`.
 
-[Unreleased]: https://github.com/byB8/focus-reader/compare/v2.2.0...HEAD
+[Unreleased]: https://github.com/byB8/focus-reader/compare/v2.3.0...HEAD
+[2.3.0]: https://github.com/byB8/focus-reader/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/byB8/focus-reader/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/byB8/focus-reader/compare/v2.0.2...v2.1.0
 [2.0.2]: https://github.com/byB8/focus-reader/compare/v2.0.1...v2.0.2

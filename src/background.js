@@ -15,6 +15,9 @@
 
 const MENU_OPEN = "b8-open";
 const MENU_TRANSLATE = "b8-translate";
+const MENU_DIR = "b8-direction";
+const MENU_LAYOUT = "b8-layout";
+const MENU_TYPE_DIR = "b8-type-direction";
 const TRIGGER_DEFAULTS = { trgButton: true, trgKey: true, trgMenu: true };
 
 const AI_DEFAULTS = { aiProvider: "openai", aiKey: "", aiModel: "", aiBase: "" };
@@ -54,10 +57,20 @@ function refreshMenu() {
   // that race is what caused "Cannot create item with duplicate id".
   menuRefreshChain = menuRefreshChain.then(async () => {
     await chrome.contextMenus.removeAll();
-    const settings = await chrome.storage.sync.get(TRIGGER_DEFAULTS);
+    const settings = await chrome.storage.sync.get({ ...TRIGGER_DEFAULTS, b8DirMode: "click", b8KbFix: false, b8TypeDir: false });
     if (!settings.trgMenu) return;
     await b8CreateMenu({ id: MENU_OPEN, title: chrome.i18n.getMessage("menuShow"), contexts: ["selection"] });
     await b8CreateMenu({ id: MENU_TRANSLATE, title: chrome.i18n.getMessage("menuTranslate"), contexts: ["selection"] });
+    // the newer helpers show only while their own switch is on
+    if (settings.b8DirMode !== "off") {
+      await b8CreateMenu({ id: MENU_DIR, title: chrome.i18n.getMessage("menuDir"), contexts: ["selection"] });
+    }
+    if (settings.b8KbFix) {
+      await b8CreateMenu({ id: MENU_LAYOUT, title: chrome.i18n.getMessage("menuLayout"), contexts: ["selection", "editable"] });
+    }
+    if (settings.b8TypeDir) {
+      await b8CreateMenu({ id: MENU_TYPE_DIR, title: chrome.i18n.getMessage("menuTypeDir"), contexts: ["editable"] });
+    }
   }).catch((err) => console.warn("Focus Reader: menu refresh failed", err));
   return menuRefreshChain;
 }
@@ -65,8 +78,9 @@ function refreshMenu() {
 chrome.runtime.onInstalled.addListener(refreshMenu);
 chrome.runtime.onStartup.addListener(refreshMenu);
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === "sync" && changes.trgMenu) refreshMenu();
+  if (area === "sync" && (changes.trgMenu || changes.b8DirMode || changes.b8KbFix || changes.b8TypeDir)) refreshMenu();
   if ((area === "sync" && changes.b8DirMode) || (area === "local" && (changes.b8DirSites || changes.b8DirNever))) b8DirSync();
+  if (area === "sync" && (changes.b8TypeDir || changes.b8TypeDirAuto)) b8TypeSync();
 });
 
 /* ---------- page text direction ----------
@@ -114,6 +128,36 @@ function b8DirSync() {
 chrome.runtime.onInstalled.addListener(b8DirSync);
 chrome.runtime.onStartup.addListener(b8DirSync);
 
+/* ---------- writing Persian ----------
+   Both helpers are off until switched on. The keyboard fix and the writing
+   direction key only answer their shortcut; the automatic writing direction
+   is a content script registered only while its two switches are on. */
+
+const B8_TYPE_SCRIPT = "b8-type-auto";
+const B8_TYPE_SYNC = { b8KbFix: false, b8TypeDir: false, b8TypeDirAuto: false };
+let b8TypeChain = Promise.resolve();
+
+function b8TypeSync() {
+  b8TypeChain = b8TypeChain.then(async () => {
+    const { b8TypeDir, b8TypeDirAuto } = await chrome.storage.sync.get(B8_TYPE_SYNC);
+    const existing = await chrome.scripting.getRegisteredContentScripts({ ids: [B8_TYPE_SCRIPT] });
+    if (existing.length) await chrome.scripting.unregisterContentScripts({ ids: [B8_TYPE_SCRIPT] });
+    if (!(b8TypeDir && b8TypeDirAuto)) return;
+    await chrome.scripting.registerContentScripts([{
+      id: B8_TYPE_SCRIPT,
+      js: ["b8-typing.js", "b8-type-auto.js"],
+      matches: ["<all_urls>"],
+      allFrames: true,
+      runAt: "document_idle",
+      persistAcrossSessions: true
+    }]);
+  }).catch((err) => console.warn("Focus Reader: writing direction setup failed", err));
+  return b8TypeChain;
+}
+
+chrome.runtime.onInstalled.addListener(b8TypeSync);
+chrome.runtime.onStartup.addListener(b8TypeSync);
+
 // a tab id below 0 means no real tab (devtools, the PDF viewer, some browser pages)
 const b8IsTab = (tab) => !!tab && typeof tab.id === "number" && tab.id >= 0;
 
@@ -123,6 +167,12 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
     deliver(tab.id, { type: "B8_SHOW", fallbackText: info.selectionText || "" }, info.frameId);
   } else if (info.menuItemId === MENU_TRANSLATE) {
     deliver(tab.id, { type: "B8_SHOW", fallbackText: info.selectionText || "", translate: true }, info.frameId);
+  } else if (info.menuItemId === MENU_DIR) {
+    deliver(tab.id, { type: "B8_DIR", direct: true }, info.frameId);
+  } else if (info.menuItemId === MENU_LAYOUT) {
+    deliver(tab.id, { type: "B8_KB", direct: true }, info.frameId);
+  } else if (info.menuItemId === MENU_TYPE_DIR) {
+    deliver(tab.id, { type: "B8_TYPEDIR", direct: true }, info.frameId);
   }
 });
 
@@ -130,15 +180,19 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
 
 chrome.commands.onCommand.addListener(async (command) => {
   const settings = await chrome.storage.sync.get(TRIGGER_DEFAULTS);
-  if (!settings.trgKey) return;
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   if (!b8IsTab(tab)) return;
-  if (command === "show-selection") deliver(tab.id, { type: "B8_SHOW", fallbackText: "" });
-  if (command === "translate-selection") deliver(tab.id, { type: "B8_SHOW", fallbackText: "", translate: true });
+  // the "Keyboard shortcut" switch covers the reader's own two keys; the
+  // other keys follow their own feature's switch
+  if (settings.trgKey && command === "show-selection") deliver(tab.id, { type: "B8_SHOW", fallbackText: "" });
+  if (settings.trgKey && command === "translate-selection") deliver(tab.id, { type: "B8_SHOW", fallbackText: "", translate: true });
   if (command === "fix-direction") {
     const { b8DirMode } = await chrome.storage.sync.get({ b8DirMode: "click" });
     if (b8DirMode !== "off") deliver(tab.id, { type: "B8_DIR" });
   }
+  // with its switch off, the page only says how to turn the helper on
+  if (command === "fix-layout") deliver(tab.id, { type: "B8_KB" });
+  if (command === "type-direction") deliver(tab.id, { type: "B8_TYPEDIR" });
 });
 
 /* ---------- messages ---------- */
@@ -656,7 +710,7 @@ function deliver(tabId, message, frameId) {
   chrome.tabs.sendMessage(tabId, message, options, () => {
     if (!chrome.runtime.lastError) return;
     const target = typeof frameId === "number" ? { tabId, frameIds: [frameId] } : { tabId, allFrames: true };
-    chrome.scripting.executeScript({ target, files: ["palette.js", "b8-direction.js", "content.js"] }, () => {
+    chrome.scripting.executeScript({ target, files: ["palette.js", "b8-direction.js", "b8-typing.js", "content.js"] }, () => {
       if (chrome.runtime.lastError) return;
       chrome.tabs.sendMessage(tabId, message, options, () => void chrome.runtime.lastError);
     });

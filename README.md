@@ -53,8 +53,8 @@ Each one can be switched off independently from the settings popup:
 | Trigger | Behaviour |
 | --- | --- |
 | Button near selection | A small icon button appears under the selection. |
-| Keyboard shortcut | `Alt + R` opens the reader, `Alt + T` opens it already translated, `Alt + P` right-aligns the Persian text of the page (on macOS, `Control + R`, `Control + T` and `Control + P`). Chrome silently drops a suggested key when another extension owns it, so the settings page shows the keys Chrome actually assigned — click **Set shortcut** to change any of them. |
-| Right-click menu | Adds *Open in Focus Reader* to the selection menu. |
+| Keyboard shortcut | `Alt + R` opens the reader, `Alt + T` opens it already translated, `Alt + P` right-aligns the Persian text of the page, `Alt + K` fixes text typed on the wrong keyboard (on macOS, `Control + R`, `Control + T`, `Control + P` and `Control + K`). The writing direction of text boxes has no suggested key, because Chrome allows only four. Chrome also silently drops a suggested key when another extension owns it, so the settings page lists every key Chrome actually assigned under **Keyboard shortcuts** — click **Set shortcut** there to change any of them or to give the writing direction its key. |
+| Right-click menu | Adds *Open in Focus Reader* and *Translate with Focus Reader* to the selection menu, plus *Right-align this text*, and, while their switches are on, *Fix wrong keyboard* (on a selection or inside a text box) and *Switch writing direction of this box* (inside a text box). |
 
 ## Inside the panel
 
@@ -86,6 +86,11 @@ Once a text has been translated, switching between the original and any translat
 
 Modes: *Off*, *On click* (the default: nothing runs on a page until you press the button or the key), *Automatic* (every site, except sites set to *Never*) and *Chosen sites* (only the sites on your list). The popup sets the open site to *Default*, *Automatic* or *Never*; the settings page keeps the list of automatic sites. With the smart suggestion on, the third use on one site asks once whether to make it automatic.
 
+**Writing Persian.** Two helpers, each with its own switch and both off by default:
+
+- *Fix text typed on the wrong keyboard.* "sghl" becomes "سلام" and "اثممخ" becomes "hello", following the Persian Standard layout (ISIRI 9147) with its shift layer and zero-width non-joiner key. A keyboard button shows next to the selection only when the text looks mistyped; `Alt + K` converts the selection, or the line before the caret. Inside text boxes and rich editors the text is replaced in place and Ctrl+Z brings it back; on the page itself the converted text is shown in the bubble with a copy button.
+- *Writing direction in text boxes.* Its shortcut turns the box you are typing in (mail, chat, comments) right to left and puts it back exactly on the second press. The automatic option does it by itself when a box's text starts in Persian. Password fields are never touched.
+
 ---
 
 ## Performance
@@ -93,6 +98,8 @@ Modes: *Off*, *On click* (the default: nothing runs on a page until you press th
 The content script is deliberately inert until you use it. On page load it attaches four passive listeners and nothing else: no DOM is created, no settings are read from storage, no font is fetched, no timers run. The panel's markup, stylesheet, and font are built on the first selection and reused afterwards. Frames smaller than 260×200 (ad slots, tracking pixels) are skipped entirely, and the scroll listener is registered only while the selection button is on screen — passively, so it can never block scrolling.
 
 Right-aligning the page follows the same rule. `b8-direction.js` only defines functions when it loads; it runs when you press the button or the key. The automatic mode is not part of the page script at all: it is registered with Chrome only for the sites it covers, so in the default click mode no page gets an observer, a timer or a storage read. Where it does run, it skips pages that are already right to left and handles new content in one batch after the page settles.
+
+The writing helpers do the same. `b8-typing.js` only defines functions when it loads; with their switches off nothing of them runs. The automatic writing direction is registered with Chrome only while it is switched on, and then adds one passive input listener.
 
 ## Privacy
 
@@ -113,6 +120,8 @@ src/                  the extension itself — this folder is what Chrome loads
   content.js          the panel, windows, dock, tools — everything on the page
   b8-direction.js     right-aligning the page's own Persian text, and putting it back
   b8-dir-auto.js      starts the automatic mode on the sites it is registered for
+  b8-typing.js        fixing text typed on the wrong keyboard; writing direction of text boxes
+  b8-type-auto.js     the automatic writing direction, registered only while it is on
   palette.js          accent colour generation
   popup.*             settings page (also used as the options page)
   sidepanel.*         Chrome side-panel view
