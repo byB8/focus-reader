@@ -54,7 +54,7 @@ Each one can be switched off independently from the settings popup:
 | --- | --- |
 | Button near selection | A small icon button appears under the selection. |
 | Keyboard shortcut | `Alt + R` opens the reader, `Alt + T` opens it already translated, `Alt + P` right-aligns the Persian text of the page, `Alt + K` fixes text typed on the wrong keyboard (on macOS, `Control + R`, `Control + T`, `Control + P` and `Control + K`). The writing direction of text boxes has no suggested key, because Chrome allows only four. Chrome also silently drops a suggested key when another extension owns it, so the settings page lists every key Chrome actually assigned under **Keyboard shortcuts** — click **Set shortcut** there to change any of them or to give the writing direction its key. |
-| Right-click menu | Adds *Open in Focus Reader* to the selection menu. |
+| Right-click menu | Adds *Open in Focus Reader* and *Translate with Focus Reader* to the selection menu, plus *Right-align this text*, and, while their switches are on, *Fix wrong keyboard* (on a selection or inside a text box) and *Switch writing direction of this box* (inside a text box). |
 
 ## Inside the panel
 

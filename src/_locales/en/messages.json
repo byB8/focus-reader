@@ -592,7 +592,7 @@
     "message": "Fix text typed on the wrong keyboard"
   },
   "kbFixHint": {
-    "message": "Turns “sghl” into “سلام” and back. The keyboard button shows only on text that looks mistyped; the shortcut converts the selection, or the line you are typing."
+    "message": "Typed Persian while the keyboard was on English, so “سلام” came out as “sghl”? Select it and press Alt+K, or the keyboard button that shows next to it, and it becomes “سلام”. It works the other way too. In a text box, Alt+K with nothing selected fixes the line you are typing."
   },
   "typeDir": {
     "message": "Writing direction in text boxes"
@@ -644,5 +644,23 @@
   },
   "trgKeyHint": {
     "message": "The keys are listed under Keyboard shortcuts."
+  },
+  "kbHowTo": {
+    "message": "Select text typed with the wrong keyboard, like “sghl”, then press Alt+K."
+  },
+  "kbOff": {
+    "message": "Fixing the wrong keyboard is off. Turn it on in Focus Reader settings, under Writing Persian."
+  },
+  "typeDirOff": {
+    "message": "The writing direction helper is off. Turn it on in Focus Reader settings, under Writing Persian."
+  },
+  "menuDir": {
+    "message": "Right-align this text"
+  },
+  "menuLayout": {
+    "message": "Fix wrong keyboard (sghl → سلام)"
+  },
+  "menuTypeDir": {
+    "message": "Switch writing direction of this box"
   }
 }

@@ -21,8 +21,20 @@
 
 (() => {
   "use strict";
-  if (window.__b8FocusReader) return;
-  window.__b8FocusReader = true;
+  /* A tab kept open across an update or a reload still holds the old copy of
+     this script, cut off from the extension, and the copy injected for a
+     shortcut used to see its mark and stop, so keys did nothing until the
+     tab was reloaded. Only a copy that is still connected keeps a new one
+     out now; a cut-off copy is retired and its layer taken off the page. */
+  const b8Previous = window.__b8FocusReader;
+  if (typeof b8Previous === "function" && b8Previous()) return;
+  window.__b8FocusReader = () => { try { return !!(chrome.runtime && chrome.runtime.id); } catch (e) { return false; } };
+  let b8Retired = false;
+  if (b8Previous) {
+    if (typeof window.__b8FocusReaderRetire === "function") window.__b8FocusReaderRetire();
+    for (const old of document.querySelectorAll("#b8-focus-reader")) old.remove();
+  }
+  window.__b8FocusReaderRetire = () => { b8Retired = true; };
 
   const IS_TOP = window.top === window;
   if (!IS_TOP && (window.innerWidth < 260 || window.innerHeight < 200)) return;
@@ -1725,9 +1737,10 @@
     }
     const sel = window.getSelection();
     const text = sel ? sel.toString() : "";
+    if (!text.trim()) { showBubble(rect, t("kbHowTo"), false); return; }
     const to = api.targetOf(text);
     const out = to ? api.convert(text, to) : text;
-    if (!text.trim() || out === text) { showBubble(rect, t("kbNone"), false); return; }
+    if (out === text) { showBubble(rect, t("kbNone"), false); return; }
     showBubble(rect, out, false,
       `<div class="brow"><button class="btn" type="button" data-bubble="copy">${t("kbCopy")}</button><span class="grow"></span></div>`);
   }
@@ -1802,6 +1815,7 @@
   }
 
   function maybeShowMini() {
+    if (b8Retired) return;
     // Chrome reports a text box's selection as the page selection too, but
     // with no place on screen, so the box is looked at first
     const inField = fieldPick();
@@ -1826,7 +1840,7 @@
     setTimeout(maybeShowMini, 10);
   }, { capture: true, passive: true });
 
-  document.addEventListener("mousedown", (e) => { if (!fromPanel(e)) { hideMini(); hideBubble(); } }, { capture: true, passive: true });
+  document.addEventListener("mousedown", (e) => { if (!b8Retired && !fromPanel(e)) { hideMini(); hideBubble(); } }, { capture: true, passive: true });
   window.addEventListener("blur", hideMini, { passive: true });
   document.addEventListener("keyup", (e) => { if (e.shiftKey && !fromPanel(e)) maybeShowMini(); }, { capture: true, passive: true });
 
@@ -1850,18 +1864,23 @@
       }
 
       if (msg.type === "B8_DIR") {
-        // only the frame the keyboard is in answers the shortcut
+        // only the frame the keyboard is in answers the shortcut; the menu names its frame
         const framed = document.activeElement && document.activeElement.tagName === "IFRAME";
-        if (document.hasFocus() && !framed) ensureSettings(() => { if (dirAllowed()) fixDirection(); });
+        if (msg.direct || (document.hasFocus() && !framed)) ensureSettings(() => { if (dirAllowed()) fixDirection(); });
         sendResponse({ ok: true });
       }
 
       if (msg.type === "B8_KB" || msg.type === "B8_TYPEDIR") {
+        // the menu names its frame; a key goes to the frame the keyboard is in
         const framed = document.activeElement && document.activeElement.tagName === "IFRAME";
-        if (document.hasFocus() && !framed) {
+        if (msg.direct || (document.hasFocus() && !framed)) {
           ensureSettings(() => {
-            if (msg.type === "B8_KB" && S.b8KbFix) fixLayout();
-            if (msg.type === "B8_TYPEDIR" && S.b8TypeDir) flipTypeDirection();
+            const on = msg.type === "B8_KB" ? S.b8KbFix : S.b8TypeDir;
+            const api = window.__b8Type;
+            const field = api ? api.activeField() : null;
+            const rect = field ? field.el.getBoundingClientRect() : selectionRect();
+            if (!on) { showBubble(rect, t(msg.type === "B8_KB" ? "kbOff" : "typeDirOff"), false); return; }
+            if (msg.type === "B8_KB") fixLayout(); else flipTypeDirection();
           });
         }
         sendResponse({ ok: true });

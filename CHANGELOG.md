@@ -16,6 +16,8 @@ Focus Reader is complete. New versions ship when a feature earns its place or a 
 - **Shortcut** `Alt + K` (macOS `Control + K`): converts the selection, or the line before the caret when nothing is selected.
 - **Writing direction in text boxes** — a shortcut (no key is suggested, because Chrome allows only four; set it on the shortcuts page) turns the text box you are typing in right to left, so mixed Persian and English stays in order, and puts it back exactly on the second press. An automatic option turns a box right to left by itself as soon as its text starts in Persian. Password fields are never read or changed.
 - A **Writing Persian** section in settings, with a separate switch for each helper and the automatic option under the direction switch. All three are off by default.
+- **Right-click menu items** — *Right-align this text* on a selection, *Fix wrong keyboard* on a selection or inside a text box, and *Switch writing direction of this box* inside a text box. Each shows only while its own feature is on.
+- Pressing `Alt + K` or the writing direction key while its switch is off says so in a small bubble and where to turn it on, instead of doing nothing; `Alt + K` with nothing selected explains how to use it.
 
 ### Changed
 
@@ -24,6 +26,12 @@ Focus Reader is complete. New versions ship when a feature earns its place or a 
 - The settings page lists every shortcut in one **Keyboard shortcuts** section, with the keys Chrome actually assigned and one button to change them, in place of the two separate buttons and the key lines under each switch.
 - The two columns of the settings page are balanced: reading style, panel, ways to open the window and shortcuts on the left; page text direction, writing Persian and the AI connection on the right.
 - The store listing and the readmes describe the writing helpers and `Alt + K`.
+- The *Keyboard shortcut* switch now covers only the reader's own keys (`Alt + R`, `Alt + T`); the other keys follow their own feature's switch.
+- The help text of the keyboard fix says plainly what it is for and how to use it.
+
+### Fixed
+
+- In tabs that were open before the extension was updated or reloaded, the old cut-off copy of the page script no longer keeps the new one out, so the keys and menu items work there without reloading the tab, and the old copy's buttons are taken off the page.
 
 ## [2.2.0] — 2026-12-19
 

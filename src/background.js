@@ -15,6 +15,9 @@
 
 const MENU_OPEN = "b8-open";
 const MENU_TRANSLATE = "b8-translate";
+const MENU_DIR = "b8-direction";
+const MENU_LAYOUT = "b8-layout";
+const MENU_TYPE_DIR = "b8-type-direction";
 const TRIGGER_DEFAULTS = { trgButton: true, trgKey: true, trgMenu: true };
 
 const AI_DEFAULTS = { aiProvider: "openai", aiKey: "", aiModel: "", aiBase: "" };
@@ -54,10 +57,20 @@ function refreshMenu() {
   // that race is what caused "Cannot create item with duplicate id".
   menuRefreshChain = menuRefreshChain.then(async () => {
     await chrome.contextMenus.removeAll();
-    const settings = await chrome.storage.sync.get(TRIGGER_DEFAULTS);
+    const settings = await chrome.storage.sync.get({ ...TRIGGER_DEFAULTS, b8DirMode: "click", b8KbFix: false, b8TypeDir: false });
     if (!settings.trgMenu) return;
     await b8CreateMenu({ id: MENU_OPEN, title: chrome.i18n.getMessage("menuShow"), contexts: ["selection"] });
     await b8CreateMenu({ id: MENU_TRANSLATE, title: chrome.i18n.getMessage("menuTranslate"), contexts: ["selection"] });
+    // the newer helpers show only while their own switch is on
+    if (settings.b8DirMode !== "off") {
+      await b8CreateMenu({ id: MENU_DIR, title: chrome.i18n.getMessage("menuDir"), contexts: ["selection"] });
+    }
+    if (settings.b8KbFix) {
+      await b8CreateMenu({ id: MENU_LAYOUT, title: chrome.i18n.getMessage("menuLayout"), contexts: ["selection", "editable"] });
+    }
+    if (settings.b8TypeDir) {
+      await b8CreateMenu({ id: MENU_TYPE_DIR, title: chrome.i18n.getMessage("menuTypeDir"), contexts: ["editable"] });
+    }
   }).catch((err) => console.warn("Focus Reader: menu refresh failed", err));
   return menuRefreshChain;
 }
@@ -65,7 +78,7 @@ function refreshMenu() {
 chrome.runtime.onInstalled.addListener(refreshMenu);
 chrome.runtime.onStartup.addListener(refreshMenu);
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === "sync" && changes.trgMenu) refreshMenu();
+  if (area === "sync" && (changes.trgMenu || changes.b8DirMode || changes.b8KbFix || changes.b8TypeDir)) refreshMenu();
   if ((area === "sync" && changes.b8DirMode) || (area === "local" && (changes.b8DirSites || changes.b8DirNever))) b8DirSync();
   if (area === "sync" && (changes.b8TypeDir || changes.b8TypeDirAuto)) b8TypeSync();
 });
@@ -154,6 +167,12 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
     deliver(tab.id, { type: "B8_SHOW", fallbackText: info.selectionText || "" }, info.frameId);
   } else if (info.menuItemId === MENU_TRANSLATE) {
     deliver(tab.id, { type: "B8_SHOW", fallbackText: info.selectionText || "", translate: true }, info.frameId);
+  } else if (info.menuItemId === MENU_DIR) {
+    deliver(tab.id, { type: "B8_DIR", direct: true }, info.frameId);
+  } else if (info.menuItemId === MENU_LAYOUT) {
+    deliver(tab.id, { type: "B8_KB", direct: true }, info.frameId);
+  } else if (info.menuItemId === MENU_TYPE_DIR) {
+    deliver(tab.id, { type: "B8_TYPEDIR", direct: true }, info.frameId);
   }
 });
 
@@ -161,20 +180,19 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
 
 chrome.commands.onCommand.addListener(async (command) => {
   const settings = await chrome.storage.sync.get(TRIGGER_DEFAULTS);
-  if (!settings.trgKey) return;
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   if (!b8IsTab(tab)) return;
-  if (command === "show-selection") deliver(tab.id, { type: "B8_SHOW", fallbackText: "" });
-  if (command === "translate-selection") deliver(tab.id, { type: "B8_SHOW", fallbackText: "", translate: true });
+  // the "Keyboard shortcut" switch covers the reader's own two keys; the
+  // other keys follow their own feature's switch
+  if (settings.trgKey && command === "show-selection") deliver(tab.id, { type: "B8_SHOW", fallbackText: "" });
+  if (settings.trgKey && command === "translate-selection") deliver(tab.id, { type: "B8_SHOW", fallbackText: "", translate: true });
   if (command === "fix-direction") {
     const { b8DirMode } = await chrome.storage.sync.get({ b8DirMode: "click" });
     if (b8DirMode !== "off") deliver(tab.id, { type: "B8_DIR" });
   }
-  if (command === "fix-layout" || command === "type-direction") {
-    const values = await chrome.storage.sync.get(B8_TYPE_SYNC);
-    if (command === "fix-layout" && values.b8KbFix) deliver(tab.id, { type: "B8_KB" });
-    if (command === "type-direction" && values.b8TypeDir) deliver(tab.id, { type: "B8_TYPEDIR" });
-  }
+  // with its switch off, the page only says how to turn the helper on
+  if (command === "fix-layout") deliver(tab.id, { type: "B8_KB" });
+  if (command === "type-direction") deliver(tab.id, { type: "B8_TYPEDIR" });
 });
 
 /* ---------- messages ---------- */
