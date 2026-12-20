@@ -131,7 +131,12 @@ button.ghost:hover { color: var(--accent-text); border-color: var(--accent); }
 .b8-voice-ask button.ghost { margin-top: 0; }
 .b8-voice-delete { flex-basis: 100%; }
 
-/* page text direction: the mode note, the site chips and the add row */
+/* page text direction: the mode note, the site chips and the add row.
+   Four modes do not fit beside a label in the popup, so in this section the
+   label sits above and the buttons take the full width. */
+.field.b8-field-stack { flex-direction: column; align-items: stretch; gap: 6px; }
+.field.b8-field-stack .label { width: auto; }
+.seg button { white-space: nowrap; }
 .b8-dir-mode-note { margin: -2px 0 8px; }
 .field[hidden], .b8-dir-add[hidden], .note[hidden] { display: none; }
 .b8-dir-sites { align-items: flex-start; margin-top: 8px; }

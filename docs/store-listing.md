@@ -14,7 +14,7 @@ Focus Reader lifts your selection out of the page and into a quiet panel: no ads
 
 HOW TO OPEN IT
 • A small button that appears next to your selection
-• Keyboard shortcuts: Alt+R opens the reader, Alt+T opens it translated (both editable)
+• Keyboard shortcuts: Alt+R opens the reader, Alt+T opens it translated, Alt+P right-aligns the page (all editable)
 • The right-click menu
 Each one can be switched off, so you keep only the trigger you actually use.
 
@@ -38,6 +38,9 @@ Translate with Chrome's built-in on-device engine — no key, no account, no quo
 
 ONE-TAP TRANSLATION
 Select anything and the translation appears in a bubble right where you're reading. A shortcut opens the selection already translated. Switching back to the original is instant, because every translation is remembered.
+
+RIGHT-ALIGN THE PAGE ITSELF
+A third button next to translate, or Alt+P, sets the Persian text of the page right to left, so dots, brackets and English words fall in place. Press again and the page is back exactly as it was. Run it on click (the default), automatically on every site, or only on the sites you choose, with an optional Vazirmatn font on the Persian letters.
 
 PIN IT OR PARK IT
 Pin a window and it follows you to the next page. Or send it to Chrome's side panel, where it stays put across the whole session.
