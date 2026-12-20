@@ -14,5 +14,5 @@ Every report is read. A confirmed vulnerability is fixed in a new release and cr
 
 - Markup taken from the page is rebuilt from a strict allowlist: scripts, styles, images, iframes and all attributes except link targets are dropped. A bypass of that allowlist is a real vulnerability.
 - API keys are stored in `chrome.storage.local` and sent only to the provider the user configured. Any path that leaks a key elsewhere is a real vulnerability.
-- The extension holds `<all_urls>` host permission. Anything that causes page content to be read or transmitted without the user triggering it is a real vulnerability.
+- The extension holds `<all_urls>` host permission. Anything that causes page content to be read without the user triggering it or turning on an automatic mode, or to be transmitted without the user triggering it, is a real vulnerability.
 - Online translation and online voice go to Google's public endpoints. This is documented in `PRIVACY.md` and can be switched off; it is a known trade-off, not a vulnerability.

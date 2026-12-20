@@ -1,6 +1,6 @@
 # Privacy Policy — Focus Reader
 
-Last updated: December 19, 2026
+Last updated: December 20, 2026
 
 ## Short version
 
@@ -22,12 +22,12 @@ Focus Reader collects and sells nothing, and the developer runs no server. Text 
 
 - No servers of ours, no analytics, no tracking, no advertising.
 - No network requests except online translation, the online voice, the one-time download of the offline Persian voice, and the AI calls you trigger with your own key. The bundled font ships inside the extension.
-- No reading or logging of page content unless you actively trigger the panel.
+- Page content is never read or logged unless you open the panel, press one of the extension's buttons or keys, or have turned on one of the automatic modes. Right-aligning the page and the writing helpers never store or send any text.
 - Nothing is shared with the developer or with any third party.
 
 ## Permissions and why they are needed
 
-- `<all_urls>` / host permissions — the panel must be able to read your selection on whatever site you are reading. Nothing is read until you trigger it.
+- `<all_urls>` / host permissions — the panel must be able to read your selection on whatever site you are reading. Nothing is read until you use one of its buttons, keys or menu items, or turn on one of the automatic modes.
 - `contextMenus` — adds the right-click entry.
 - `storage` — saves your settings and your saved texts, locally.
 - `scripting`, `activeTab` — lets the panel work on tabs that were already open when the extension was installed or updated, and registers the automatic right-align mode only for the sites it covers and the automatic writing direction only while it is on.

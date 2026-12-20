@@ -83,7 +83,7 @@ English (also localized in Persian)
 ## Permission justifications
 
 Host permission (<all_urls>):
-The extension displays text the user selects on a page, so its content script must be present on whichever site the user is reading. It reads nothing until the user explicitly triggers the panel via the selection button, the keyboard shortcut, or the right-click menu, and it transmits nothing anywhere.
+The extension displays text the user selects on a page, so its content script must be present on whichever site the user is reading. It reads nothing until the user explicitly uses the selection button, a keyboard shortcut or the right-click menu, or turns on one of the automatic modes (automatic right-align or automatic writing direction). Right-aligning the page and the writing helpers never store or send any text.
 
 contextMenus:
 Adds a single "Open in Focus Reader" entry to the selection context menu.
