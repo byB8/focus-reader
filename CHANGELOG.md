@@ -8,6 +8,10 @@ Focus Reader is complete. New versions ship when a feature earns its place or a 
 
 ## [Unreleased]
 
+### Changed
+
+- The privacy policy, the store listing and the security policy say when page content is read now that buttons, keys and the automatic modes can read it, matching the website.
+
 ## [2.3.0] — 2026-12-19
 
 ### Added
