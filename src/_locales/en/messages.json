@@ -629,5 +629,20 @@
   },
   "typeDirNone": {
     "message": "Click inside a text box first."
+  },
+  "keysTitle": {
+    "message": "Keyboard shortcuts"
+  },
+  "keyOpen": {
+    "message": "Open the reader"
+  },
+  "keyTranslate": {
+    "message": "Open translated"
+  },
+  "keyUnset": {
+    "message": "Not set"
+  },
+  "trgKeyHint": {
+    "message": "The keys are listed under Keyboard shortcuts."
   }
 }

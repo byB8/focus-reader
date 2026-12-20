@@ -21,6 +21,9 @@ Focus Reader is complete. New versions ship when a feature earns its place or a 
 
 - With the switches off, pages get nothing new: `b8-typing.js` only defines functions until a button or a key is used. The automatic writing direction is registered with Chrome only while its switches are on, adds one passive input listener, and removes it and puts the boxes back when switched off.
 - The privacy policy describes how selected text and text boxes are read for these helpers. No new permission is added.
+- The settings page lists every shortcut in one **Keyboard shortcuts** section, with the keys Chrome actually assigned and one button to change them, in place of the two separate buttons and the key lines under each switch.
+- The two columns of the settings page are balanced: reading style, panel, ways to open the window and shortcuts on the left; page text direction, writing Persian and the AI connection on the right.
+- The store listing and the readmes describe the writing helpers and `Alt + K`.
 
 ## [2.2.0] — 2026-12-19
 
@@ -176,7 +179,8 @@ First public release. Earlier versions were private builds used by the author an
 - The content script stays inert until first use — four passive listeners on page load and nothing else.
 - No servers, no analytics, no accounts. See `PRIVACY.md`.
 
-[Unreleased]: https://github.com/byB8/focus-reader/compare/v2.2.0...HEAD
+[Unreleased]: https://github.com/byB8/focus-reader/compare/v2.3.0...HEAD
+[2.3.0]: https://github.com/byB8/focus-reader/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/byB8/focus-reader/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/byB8/focus-reader/compare/v2.0.2...v2.1.0
 [2.0.2]: https://github.com/byB8/focus-reader/compare/v2.0.1...v2.0.2

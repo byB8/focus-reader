@@ -629,5 +629,20 @@
   },
   "typeDirNone": {
     "message": "اول داخل یک کادر نوشتن کلیک کن."
+  },
+  "keysTitle": {
+    "message": "کلیدهای میانبر"
+  },
+  "keyOpen": {
+    "message": "باز کردن پنجره"
+  },
+  "keyTranslate": {
+    "message": "باز کردن با ترجمه"
+  },
+  "keyUnset": {
+    "message": "تعیین نشده"
+  },
+  "trgKeyHint": {
+    "message": "کلیدها در بخش کلیدهای میانبر آمده‌اند."
   }
 }

@@ -49,8 +49,11 @@ function layoutOptions() {
 
   const colA = document.getElementById("colA");
   const colB = document.getElementById("colB");
-  colA.append(document.getElementById("secLook"), document.getElementById("secPanel"));
-  colB.append(document.getElementById("secDir"), document.getElementById("secType"), document.getElementById("secHow"), document.getElementById("secAI"));
+  // the reading settings and the ways in on the left, the Persian helpers and
+  // the AI connection on the right: two columns of about the same height
+  colA.append(document.getElementById("secLook"), document.getElementById("secPanel"),
+    document.getElementById("secHow"), document.getElementById("secKeys"));
+  colB.append(document.getElementById("secDir"), document.getElementById("secType"), document.getElementById("secAI"));
   // the site list belongs to the options tab; "this site" to the popup
   document.getElementById("b8DirSitesRow").hidden = false;
 }
@@ -80,14 +83,25 @@ chrome.storage.sync.get(TRIGGERS, (settings) => {
   }
 });
 
-const keyHint = document.getElementById("keyHint");
+/* every shortcut in one list, as Chrome actually assigned them: a suggested
+   key that another extension owns is dropped silently */
+const B8_KEYS = [
+  ["show-selection", "keyOpen"], ["translate-selection", "keyTranslate"], ["fix-direction", "dirShortcut"],
+  ["fix-layout", "kbShortcut"], ["type-direction", "typeDirShortcut"]
+];
 chrome.commands.getAll((commands) => {
-  const label = (name, textKey) => {
+  const list = document.getElementById("b8Keys");
+  for (const [name, textKey] of B8_KEYS) {
     const found = (commands || []).find((c) => c.name === name);
-    return `${chrome.i18n.getMessage(textKey)}: ${found && found.shortcut ? found.shortcut : "—"}`;
-  };
-  keyHint.textContent = `${label("show-selection", "shortcutNow")} · ${label("translate-selection", "trShortcut")} · ${label("fix-direction", "dirShortcut")}`;
-  document.getElementById("b8TypeKeys").textContent = `${label("fix-layout", "kbShortcut")} · ${label("type-direction", "typeDirShortcut")}`;
+    const row = document.createElement("li");
+    const label = document.createElement("span");
+    label.textContent = chrome.i18n.getMessage(textKey);
+    const key = document.createElement("kbd");
+    key.textContent = found && found.shortcut ? found.shortcut : chrome.i18n.getMessage("keyUnset");
+    if (!(found && found.shortcut)) key.className = "b8-unset";
+    row.append(label, key);
+    list.append(row);
+  }
 });
 
 document.getElementById("shortcut").addEventListener("click", () => {
@@ -515,8 +529,4 @@ chrome.storage.sync.get(B8_TYPE_SYNC, (values) => {
     });
   }
   paintSub();
-});
-
-document.getElementById("b8TypeShortcut").addEventListener("click", () => {
-  chrome.tabs.create({ url: "chrome://extensions/shortcuts" });
 });

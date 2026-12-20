@@ -199,8 +199,6 @@
               <input type="checkbox" id="b8TypeDirAuto" class="switch">
             </li>
           </ul>
-          <p class="note" id="b8TypeKeys"></p>
-          <button type="button" id="b8TypeShortcut" class="ghost" data-i18n="changeShortcut"></button>
         </section>
 
         <section id="secAI">
@@ -246,7 +244,7 @@
             <li>
               <label for="trgKey">
                 <span class="name" data-i18n="trgKey"></span>
-                <span class="hint" id="keyHint"></span>
+                <span class="hint" data-i18n="trgKeyHint"></span>
               </label>
               <input type="checkbox" id="trgKey" class="switch">
             </li>
@@ -258,6 +256,11 @@
               <input type="checkbox" id="trgMenu" class="switch">
             </li>
           </ul>
+        </section>
+
+        <section id="secKeys">
+          <h2 data-i18n="keysTitle"></h2>
+          <ul class="b8-keys" id="b8Keys"></ul>
           <button type="button" id="shortcut" class="ghost" data-i18n="changeShortcut"></button>
         </section>
       </div>
